@@ -1,0 +1,36 @@
+name: Proposal
+description: Suggest a feature or a change to the design
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please wait for a maintainer's answer before you build anything large. For now, only maintainers can open pull requests.
+
+        Issues are public. Use made-up examples, and leave out private details.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What's hard today, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: It can be rough.
+    validations:
+      required: true
+  - type: textarea
+    id: others
+    attributes:
+      label: Other options you thought of
+  - type: input
+    id: ai
+    attributes:
+      label: How AI was used
+      description: You may use AI. Read this through, and send it yourself.
+      placeholder: "None, or the tool and roughly how much it did"
+    validations:
+      required: true
