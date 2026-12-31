@@ -1,10 +1,10 @@
 # Contributing
 
-Thank you for your interest. The maintainers, listed in [CODEOWNERS](.github/CODEOWNERS), decide what gets merged.
+Thank you for helping. Anyone may suggest a change. The maintainers, listed in [CODEOWNERS](.github/CODEOWNERS), decide what gets merged.
 
 ## Where things stand
 
-Saligan is still being designed. There is no code to build and there are no automatic checks yet. For now, only maintainers can open pull requests, and issues are closed. You can already [report a security problem privately](SECURITY.md). We'll open pull requests to everyone once the code is stable. The steps below describe how it will work then.
+Saligan is still being designed. There is no code to build yet, and GitHub automatically checks only how branches and commits are named. For now, only maintainers can open pull requests, and issues are the best way to help. We'll open pull requests to everyone once the code is stable. The steps below describe how it will work then.
 
 Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md).
 
@@ -66,9 +66,9 @@ For example: `fix: count a repeated notice once`, or `feat(server): report a lat
 - Use 72 characters at most.
 - Add `!` before the colon if apps, saved ledgers or checkpoints from an older version stop working, as in `feat!: number parcels by depot`. Say what breaks in the description.
 
-Give each commit on your branch a title in the same format. GitHub doesn't check any of this for us yet, so a reviewer looks at it.
+GitHub refuses to merge a title that doesn't use this format and one of these types, or whose description doesn't start with a lowercase letter. It checks the commits on your branch too, so give each one a title in the same format. A reviewer looks at the rest.
 
-Name a branch with the same type and a few lowercase words: `<type>/<short-title>`, such as `fix/count-repeated-notice-once`. This applies to branches that AI tools make too.
+Name a branch with the same type and a few lowercase words: `<type>/<short-title>`, such as `fix/count-repeated-notice-once`. This applies to branches that AI tools make too. GitHub refuses other names in this repository. It can't check your fork, so please follow the rule there yourself.
 
 ## Using AI
 
