@@ -19,7 +19,7 @@ The [AI policy](../../../AI_POLICY.md) sets different limits, so settle this fir
 | Tick the boxes under "Who is responsible" | Replace the section with one line that names the maintainer | No. The person ticks them |
 | Add `Signed-off-by`, approve or merge | No | No |
 
-For now, only maintainers can open pull requests. Issues are closed too. If you work for someone else, tell them so before you prepare anything.
+For now, only maintainers can open pull requests. If you work for someone else, help them open an issue instead.
 
 ## Steps
 
@@ -65,7 +65,7 @@ Then read it again for what must not become public: passwords, keys, real people
 
 ### 5. Write the title and description
 
-The title becomes the title of the commit on `main`, so it follows the format in [CONTRIBUTING.md](../../../CONTRIBUTING.md), such as `fix: count a repeated notice once`. Choose the type from the whole diff, not from the last commit. Use the format for every commit on the branch too, as [CONTRIBUTING.md](../../../CONTRIBUTING.md) asks.
+The title becomes the title of the commit on `main`, so it follows the format in [CONTRIBUTING.md](../../../CONTRIBUTING.md), such as `fix: count a repeated notice once`. Choose the type from the whole diff, not from the last commit. Use the format for every commit on the branch too, because GitHub checks them all before a merge.
 
 Fill in the [pull request template](../../../.github/PULL_REQUEST_TEMPLATE.md) from the final diff, not from the plan:
 

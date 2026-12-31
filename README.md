@@ -48,7 +48,7 @@ Models and tests have limits. A model covers only the cases it describes, and a 
 
 ## Taking part
 
-- **Questions, ideas and problems:** issues are closed while we prepare the design.
+- **Questions, ideas and problems:** open an issue. Comments on the design are especially useful now.
 - **Changes:** read [CONTRIBUTING.md](CONTRIBUTING.md) first. For now, only maintainers can open pull requests.
 - **Security problems:** report them privately, as [SECURITY.md](SECURITY.md) explains.
 - **AI:** we use AI to prepare much of our work, and a named person takes responsibility for every change. The rules are in [AI_POLICY.md](AI_POLICY.md).
