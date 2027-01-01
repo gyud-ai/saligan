@@ -181,7 +181,9 @@ The count doesn't compare clocks, and rounds don't have to carry the witnesses' 
 
 **What supports this.** We worked out the formula by hand. Complete searches of a small [model](../../../models/README.md) found the 4th round enough with three witnesses and with four, and the 3rd too soon with three. The 4th is too soon with five. That the 5th is enough with five or six is argued by hand only. Restores were searched with three witnesses, and at most two of them. The model doesn't cover a server that hides what it knows, or a ledger that can't reach the register.
 
-**What is still open.** A register that is restored after every single round never reaches a deadline. The rounds show each restore, and the tool should list them. Whether it should also say more than "not checked" [isn't decided](09-review.md#open).
+**It also assumes that only the server asks for signatures.** C2SP lets anyone hand a checkpoint to a witness. Say the server can't reach one witness, but somebody else can, and gives it several rounds in order. Those could all become final without the server knowing, and an honest ledger could be called late. This needs somebody who has the checkpoints and acts while the server is cut off. We have no rule against it yet.
+
+**What is still open.** A register that is restored after every single round never reaches a deadline. Nor does one whose keys are changed in every round, because those rounds don't count. The rounds show each restore and each change, and the tool should list them. Whether it should also say more than "not checked" [isn't decided](09-review.md#open).
 
 ## What a signature doesn't show
 

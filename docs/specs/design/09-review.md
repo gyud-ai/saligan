@@ -63,7 +63,7 @@ These questions were open. Each now has an answer in the design, **but none is d
 
 1. **Who the first witnesses will be.** At least three are needed. We suggest four, run by different organizations that the operator doesn't control.
 2. **When an outside expert reviews the design,** and who that is. It has to happen before the formats are frozen.
-3. **What the tool says about a register that is restored after every round.** It never reaches [the deadline for new signing rules](04-signing.md#when-a-ledger-is-late).
+3. **What the tool says if the deadline for new signing rules never comes,** because the register is restored, or its keys are changed, in every round. And what to do if [somebody other than the server](04-signing.md#when-a-ledger-is-late) hands rounds to a witness.
 4. **Whether a change of keys holds together with a restore,** or with the count for new signing rules. The models cover each alone.
 5. **What a new register takes back after the server's keys were stolen,** or after a witness was given [a false checkpoint](02-names-and-checkpoints.md#if-a-witness-holds-a-false-checkpoint).
 6. **What comes after version 0.1:** signing while offline, one register over several databases, a host application that often has no connection, outside timestamps, and encryption by an adapter.
