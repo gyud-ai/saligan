@@ -9,7 +9,7 @@ The register is one small ledger that lists all the others and holds the shared 
 3. **Hold a round,** for example once an hour. The register lists every ledger's size and root hash, including those that didn't change. A ledger that can't be reached keeps its old line, marked "not heard from".
 4. **Check growth.** A ledger that no longer contains its earlier entries isn't updated, and a person is alerted. The others carry on.
 5. **Sign once.** The server signs one checkpoint of the register, which covers the whole round.
-6. **Give a receipt.** The owner gets proof that their ledger is in the register, with the witnesses' signatures.
+6. **Give a receipt.** Once the round is [final](02-names-and-checkpoints.md#witnesses), the owner gets proof that their ledger is in the register, with the witnesses' signatures.
 
 **Rounds go by the clock,** and not by the number of entries. So a round that is missing shows that something stopped, and an entry on a quiet day doesn't wait longer than one on a busy day. The clock decides only when a round is held. The order of entries comes from their numbers.
 

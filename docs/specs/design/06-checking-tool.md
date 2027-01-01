@@ -32,16 +32,18 @@ Each result comes with the numbers of the entries it covers.
 | Opening | Entry 1 isn't an opening, there is another one later, or its bytes break a rule | Its layout version is newer than the tool |
 | Root | The entries don't give the hash in a round or checkpoint | No witness's copy was given, or the entries come after the last one |
 | Server's signatures | Either of the two is missing or wrong, or is from the wrong pair of keys | Its keys aren't on the list |
-| Witnesses | There are fewer good signatures than needed | The list names no witnesses |
-| Growth | Two rounds or checkpoints of one ledger contradict each other. Every round is compared, not only the first and last | There is only one |
+| Witnesses | No round or checkpoint that was given is [final](02-names-and-checkpoints.md#witnesses) | The list names no witnesses, or the entries come after the last final one |
+| Growth | Two rounds or checkpoints of one ledger contradict each other. Every round is compared, not only the first and last, and also those that aren't final | There is only one |
 | Set | A number or line is missing in the register, or a ledger isn't the one registered | There is no register, or it wasn't given |
 | Restarts | Another ledger of the family that witnesses hold or the list names isn't named by any entry, or a size or root is wrong | The witnesses' other ledgers, or the list, weren't given |
 | Confirmed | A checkpoint covers no confirmation where one was needed | The ledger isn't confirmed yet. The tool says since when |
 | Repeats | One idempotency key was used for two changes in ledgers of one family that are both still there | The key was deleted |
 | People's signatures | Signing was on and a signature is missing, wrong, for another change, by an unknown key, or by a key that was withdrawn in an earlier entry. Or signing was off and there is one | Signing was off and there is none, the signature's type is unknown to the tool, or there is a signature but another event of the same change was deleted |
-| Signing policy | A copy differs from the register's, a version lacks approvals, a version names any round but the next one after its entry, or a ledger was late in adopting stricter rules | The register wasn't given. The ledger's own copy is still used |
+| Signing policy | A copy differs from the register's, a version lacks approvals, a version names any round but the next one after its entry, or a ledger was late in adopting stricter rules, counted in final rounds | The register wasn't given. The ledger's own copy is still used |
 
 An entry without an idempotency key passes only if its contents are one of Saligan's own events that have none. If a deletion says that the key was deleted, the entry shows as "contents deleted", and its place in the tree is still checked.
+
+For each new version of the signing policy, the tool shows how many rounds passed before a final one covered it, and the witnesses' times on the final rounds before and after. A long wait may be an honest failure or an operator who kept witnesses away, and the tool can't tell which.
 
 The time saved is shown as the server's claim. The tool points out one that doesn't fit between the rounds around its entry.
 

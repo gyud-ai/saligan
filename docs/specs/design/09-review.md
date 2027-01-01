@@ -23,8 +23,8 @@ Everything else in these files is a proposal, including the details of those dec
 
 1. Who the witnesses are, and what makes them independent. How many must sign? We suggest three of four.
 2. Whether a standard witness may count toward those that must sign.
-3. How often to hold a round, and whether to hold one early after a set number of entries. Whatever comes after the last round has no outside protection.
-4. How long a ledger may stay unconfirmed before that counts as a failure.
+3. How often to hold a round, and whether to hold one early after a set number of entries. Whatever comes after the last final round isn't fully protected from outside.
+4. How long a ledger may stay unconfirmed, or new signing rules may wait for a final round, before that counts as a failure.
 5. Whether to allow passkeys that aren't quantum-safe.
 6. The exact bytes of confirmations, key changes, deletions and signing-key events, the label of the owner's tag, and how signatures are laid out inside an event.
 7. The export's format, and who may get events with their secrets.
@@ -41,6 +41,7 @@ Everything else in these files is a proposal, including the details of those dec
 18. Whether an adapter should encrypt events and their secrets itself, and who would keep the keys.
 19. Whether to use marks to find copied servers, how often to make them, and how a host application that often has no connection can start.
 20. Where to keep the record of whose ledger is whose, so that a restore can't lose it and whoever runs the outside list doesn't learn it.
+21. Whether each round should carry the witnesses' signatures that made an earlier round final. An auditor could then see in the register itself which rounds were final, and a restored server could tell for all but the newest. With three ML-DSA-44 signatures and hourly rounds, that adds about 64 MB a year. It would change what a round holds, so it has to be settled before the formats are frozen. We have no model of it.
 
 ## Hard to change later
 

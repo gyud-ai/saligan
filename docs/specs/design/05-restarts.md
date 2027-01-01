@@ -31,7 +31,7 @@ Under a new history number, a server opens the ledger of every owner it has befo
 
 ## Confirmed later
 
-The new ledger takes changes at once. It isn't included in a signed summary until *Ask* witnesses have answered. Then a confirmation entry records the last state that they hold of every earlier ledger of the family. Until then the ledger is **not yet confirmed**, and the checking tool says so.
+The new ledger takes changes at once. It isn't included in a signed summary until *Ask* witnesses have answered. Then a confirmation entry records, for every earlier ledger of the family, the last state in a [final round](02-names-and-checkpoints.md#witnesses). If any of them holds a newer state, the entry records that too, as not shown to be final. Until then the ledger is **not yet confirmed**, and the checking tool says so.
 
 If witnesses hold a ledger that neither the database nor the list knows, the list has failed. The server signs nothing and alerts a person.
 
@@ -82,15 +82,19 @@ We have no model of the marks yet, and need one before building them.
 
 ## If the register is restored
 
-The register is a ledger, so it closes and starts again by the same rules. Its contents come back from the witnesses' copies, but only up to the last round that they hold. What the register recorded after that may be lost:
+The register is a ledger, so it closes and starts again by the same rules. Its contents come back from the witnesses' copies, but only up to the last [final round](02-names-and-checkpoints.md#witnesses). A newer round that the server can't show to be final isn't taken back, because a witness signs on one valid signature, and that round could be false.
+
+**The server can't always tell.** Say three of four witnesses signed the last round. One of them is away, and another lies and says that it has nothing. The server then sees one signature on a round that really was final. So it never treats a newer round as if it didn't exist. The confirmation entry names it, and the tool can show that it was final once the missing witness is back.
+
+What the register recorded after the round that it took back may be lost:
 
 - **Newly registered ledgers.** Their names are on the outside list, so they are found there and registered again. That needs the owner, and the list doesn't say who it is. If the database has lost that too, the server doesn't guess. It alerts a person, who finds the owner in records that the restore didn't touch. Until then the ledger stays unregistered. How to keep such records without showing owners to whoever runs the list is open.
-- **A new version of the signing policy.** No ledger follows it yet, because a ledger may adopt a version only once a round that covers it counts. It has to be recorded again, with its approvals.
+- **A new version of the signing policy.** No ledger follows it yet, because a ledger may adopt a version only once a final round covers it. It has to be recorded again, with its approvals. If the round was final but the server couldn't show it, a ledger may already follow the version. The register then takes it from that ledger's copy.
 
 Owners need new receipts, because a number in the old register means nothing in the new one.
 
 ## What shows afterwards
 
-- The gap shows where a checkpoint that counted covers more than the database reached, or something else than it holds.
-- The ledger shows that something may be missing. It never shows how much was lost after the last checkpoint.
+- The gap shows where a final round covers more than the database reached, or something else than it holds. A round that isn't final shows it too, but fewer witnesses stand behind it.
+- The ledger shows that something may be missing. It never shows how much was lost after the last round that a witness holds.
 - Old entries that are still there can be checked against the last checkpoint that ends before the database does.

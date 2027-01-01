@@ -65,7 +65,7 @@ We propose that the first version needs a connection for signed actions. Work wi
 
 In December 2026, most passkeys can't make quantum-safe signatures. [passkeys.dev](https://passkeys.dev/docs/reference/credential-managers/alg-support/) lists Dashlane as supporting ML-DSA-44, 1Password as having it in beta, Google as planning it, and Apple and Samsung as offering only ES256.
 
-An ES256 signature made today keeps its value if witnesses hold a checkpoint that covers it: a forger with a later quantum computer can't slip a new signature into the past. ES256 must be refused for new events before such computers exist.
+An ES256 signature made today keeps its value if a final round covers it: a forger with a later quantum computer can't slip a new signature into the past. ES256 must be refused for new events before such computers exist.
 
 ## Whose key it is
 
@@ -80,19 +80,20 @@ An operator could still register a false key for Ana. So Ana should get proof of
 The register holds the official policy. Every ledger holds a full copy, so an auditor with one ledger can check it alone.
 
 1. The register records the new version, with its approvals and the round from which it applies. That is always the next round after the entry, so the server can't put new rules off by naming a later one.
-2. A ledger may adopt it once a round that covers it counts. So a restore can't leave ledgers following a version that was lost.
+2. A ledger may adopt it once a [final round](02-names-and-checkpoints.md#witnesses) covers it. So a restore can't leave ledgers following a version that was lost.
 3. Each ledger adds an entry with a full copy. The new rules apply from its next entry.
 
 - **Who may change it.** Each version lists the approvers' keys and how many must sign. We suggest two of three. Then a dishonest server can't loosen the rules by itself. Approvers' keys should belong to a role and not a person, because they are never deleted.
-- **How late a ledger may be.** We suggest two rounds, counted from the round from which the version applies. Events saved after that under looser, older rules are reported as late.
+- **How late a ledger may be.** We suggest two more final rounds after the first one that covers the version. Events saved after that under looser, older rules are reported as late. Only final rounds are counted, so a ledger isn't late because witnesses couldn't be reached.
+- **How an operator could delay new rules.** While witnesses are kept away, no round is final, and the old rules go on. The tool can't tell this from an honest failure. So it shows how many rounds passed before the version was covered by a final one, and the witnesses' own times on the final rounds before and after. An operator could also never record a version that was approved. Only the approvers can notice that, so they should ask for a receipt from a final round that covers it.
 - **One ledger may be stricter, never looser.** It can turn signing on by itself only if the shared policy allows at least one type of signature. Otherwise nobody could sign, and every such event would be refused.
 - **Without a register,** each ledger still has its copy. But a ledger that was left behind shows only when someone compares ledgers.
 
 **If the register restarts,** its round numbers start again:
 
-- Before it opens, it takes the newest approved policy from the witnesses' copies or the ledgers' copies, and repeats it in its opening.
+- Before it opens, it takes the newest approved policy from a final round or from the ledgers' copies, and repeats it in its opening. A ledger has a copy only of a version that a final round covered.
 - If it can reach neither, we propose that it opens with the newest one it has, shows as "not yet confirmed", and issues no new version until enough witnesses have answered.
-- The two-round limit starts again from its first round that counts. Events that were already late stay late. Repeated restarts could keep putting the limit off, so the tool should show how many there were since the policy was approved.
+- The limit starts again from its first final round. Events that were already late stay late. Repeated restarts could keep putting the limit off, so the tool should show how many there were since the policy was approved.
 - Two different policies with one version number are a failure.
 
 ## What a signature doesn't show

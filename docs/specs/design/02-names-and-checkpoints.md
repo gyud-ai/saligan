@@ -78,12 +78,30 @@ With a register, witnesses watch the register and not every ledger. There are tw
 | Standard witness | That the register only grew | The latest checkpoint |
 | Saligan witness | Also that every ledger in the round only grew | Every checkpoint, and the register's contents |
 
-A checkpoint **counts** once it has both of the server's signatures and enough witnesses hold it. The proposal is four independent witnesses, of which three must sign.
+**A checkpoint is final** once it has both of the server's signatures and enough witnesses have signed it. A witness saves a checkpoint before it signs, so those witnesses also hold it. The proposal is four independent witnesses, of which three must sign.
+
+**A round is final** when the checkpoint made for it is final. A later final checkpoint protects earlier rounds too, but doesn't make them final themselves. Otherwise a round could become final long after it was held, and a time limit that starts there would be over before anyone knew.
+
+What needs a final round:
+
+- a restored register takes back only what a final round covers ([05](05-restarts.md#if-the-register-is-restored));
+- a ledger adopts new signing rules only once a final round covers them, and the time limit for that starts there ([04](04-signing.md#one-policy-for-all-ledgers));
+- an owner's receipt comes from a final round ([03](03-openings-and-register.md#the-register));
+- the server's old keys are destroyed only after a final checkpoint with all four signatures.
+
+A round that isn't final is still evidence. If a witness holds one that contradicts the ledger, or covers more than it, that is never ignored.
+
+What being final doesn't show:
+
+- **That the records are true,** or that the server's keys weren't stolen. A thief with both keys can add false entries after the real ones, and witnesses would sign them.
+- **That nothing newer exists.** A newer round may be waiting for witnesses.
+
+An operator can also keep witnesses away, and then no new round becomes final. That can't be prevented, but it shows: each witness's signature has a time from its own clock, so the final rounds before and after have a gap between them.
 
 For *W* witnesses, of which *f* may lie, *Need* must sign, and *Ask* must answer before the server signs:
 
-- 2 × *Need* − *W* > *f*, so that two different histories can't both count;
-- *Need* + *Ask* − *W* > *f*, so that those asked include an honest one that holds the last checkpoint that counts.
+- 2 × *Need* − *W* > *f*, so that two different histories can't both become final;
+- *Need* + *Ask* − *W* > *f*, so that those asked include an honest one that holds the last final checkpoint.
 
 With *W* = 4, *Need* = 3 and *Ask* = 3, one witness may lie. Two liars among four can let two histories pass. We propose that only Saligan witnesses count toward *Need*, so that losing one witness doesn't lose the only copy of the register.
 
@@ -112,12 +130,12 @@ It hides what is sent, and it changes no fingerprint, checkpoint or other format
 
 1. An entry names the new pair of public keys.
 2. Every checkpoint that covers that entry is signed with both pairs, for as long as the old pair exists.
-3. The old pair is destroyed once *Need* witnesses have moved to the new one. After that, checkpoints are signed with the new pair only.
+3. The old pair is destroyed once a checkpoint with all four signatures is final, because *Need* witnesses have then moved to the new pair. After that, checkpoints are signed with the new pair only.
 
 Signatures count as a pair: the checking tool needs both signatures of one pair that it trusts, and never one from each pair. It ignores a pair that it doesn't know. One whole pair is enough, because checkpoints from before and after the change carry only one. But if any signature from a pair that it knows is wrong, it refuses the checkpoint.
 
 A Saligan witness moves when it accepts a checkpoint that covers that entry and has all four signatures. One valid signature is enough to sign a checkpoint, but not to change the keys. A witness that only follows the standard can't read the entry, so whoever runs it changes the keys by hand.
 
-**A witness that was away during the change** catches up by the same rule. It can't check a checkpoint that has only the new pair, so the server first sends it one that it saved during the change, with all four signatures. With it go the entry that names the new pair, and the proofs that the checkpoint contains that entry and extends the last one this witness accepted. The witness checks all of it, moves to the new pair, and then takes the newest checkpoint. If it missed several changes, it goes through them one at a time, in order. So the server keeps a checkpoint with all four signatures from every change.
+**A witness that was away during the change** catches up by the same rule. It can't check a checkpoint that has only the new pair, so the server first sends it one that it saved during the change, with all four signatures. With it go the entry that names the new pair, and the proofs that the checkpoint contains that entry and extends the last one this witness accepted. The witness checks all of it, moves to the new pair, and then takes the newest checkpoint. If it missed several changes, it goes through them one at a time, in order. So the server keeps the first final checkpoint with all four signatures from every change.
 
 **If the old pair was stolen first,** this isn't enough, because the thief can sign too. A person then gives each witness the new pair by another way, and every ledger starts again. No model covers that new start.

@@ -41,6 +41,7 @@ An event's contents can be deleted. Its entry stays, and the rest still checks o
 | Round | One listing of every ledger's size and hash |
 | Checkpoint | A signed statement of a ledger's name, size and hash |
 | Witness | Someone independent who signs and keeps checkpoints |
+| Final | Said of a checkpoint that has both of the server's signatures and those of enough witnesses, and of the round it was made for |
 | Outside list | Ledger names and server marks, kept where a restore of the database can't touch them |
 | Mark | A random code that a server leaves on the outside list, so that a copy of it can be found |
 | Opening | The first entry of every ledger |
@@ -64,7 +65,7 @@ An event's contents can be deleted. Its entry stays, and the rest still checks o
 ## What it can't do
 
 - Show that a record was true, or that everything was recorded.
-- Protect entries made since the last round that witnesses signed.
+- Fully protect entries made since the last final round.
 - Say how much was lost in a restore, only that something may be missing.
 - Survive enough witnesses working together with the operator.
 - Find a ledger that was never registered.
@@ -78,5 +79,5 @@ An event's contents can be deleted. Its entry stays, and the rest still checks o
 
 - The C2SP texts were read at their source on 28 December 2026. See [09-review.md](09-review.md).
 - Early TLA+ models of part of an earlier version of this design were searched completely at small sizes. They cover saving, several witnesses, one change of keys, restarts and copied servers. They aren't published here yet, so please treat the design as unverified.
-- No model that we have covers the register, server marks, late work, signing by people, or changes with several events.
+- No model that we have covers the register, final rounds, server marks, late work, signing by people, or changes with several events.
 - No fingerprint, signature, table or example in these files has been computed or run. Sizes are arithmetic.
