@@ -46,6 +46,7 @@ Everything else in these files is a proposal, including the details of those dec
 23. How the register's contents reach the witnesses, and how a witness says that it doesn't have them.
 24. How often to run the checking tool, and how often in full. We suggest a short check once a day. Also what the tool saves between checks, and how an operator gives out only what is new.
 25. What follows after a round marks a ledger as failed: whether it always has to start again, and what happens after a false alarm.
+26. How a ledger that isn't confirmed yet appears in a round, and what a single ledger without a register waits for before it records what was lost.
 
 ## Hard to change later
 

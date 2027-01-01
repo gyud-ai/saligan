@@ -31,7 +31,15 @@ Under a new history number, a server opens the ledger of every owner it has befo
 
 ## Confirmed later
 
-The new ledger takes changes at once. It isn't included in a signed summary until more than half of the witnesses have answered. Then a confirmation entry records, for every earlier ledger of the family, the newest state that any of them holds. Until then the ledger is **not yet confirmed**, and the checking tool says so.
+The new ledger takes changes at once, but its entries aren't covered by a signed summary yet. First it waits, and then a confirmation entry records how far each earlier ledger of the family got. Until then the ledger is **not yet confirmed**, and the checking tool says so.
+
+**What it waits for.** We propose that it waits for a [final round](02-names-and-checkpoints.md#witnesses) that lists every earlier ledger of the family as closed. More than half of the witnesses have then signed that state, so neither the server nor one witness decides it alone. The confirmation records, for each earlier ledger, the newest state that any answering witness holds.
+
+**Why it waits.** Say a ledger had 1,000 entries, and the backup has 900. A checkpoint that covers all 1,000 may still be on its way to the witnesses. If the new ledger asked too early, they might say 950, and it would record a loss of 50 entries and not 100. A small model of the register found this.
+
+**What it costs.** The ledger stays unconfirmed for at least one round, and longer if witnesses are away. Its entries have less protection from outside until then.
+
+The model waits for a round that lists the earlier ledgers as closed, but doesn't require that round to be final. So the rule as written here isn't modeled yet. Two parts aren't settled: how a ledger that isn't confirmed appears in a round, and what a single ledger without a register waits for.
 
 If witnesses hold a ledger that neither the database nor the list knows, the list has failed. The server signs nothing and alerts a person.
 
