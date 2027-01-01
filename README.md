@@ -39,7 +39,7 @@ Even when it works as planned, Saligan won't:
 
 | What | How | Today |
 |---|---|---|
-| The ledger's rules, including crashes, witnesses and restores | Modeled in TLA+ before we build them | A first [model](models/README.md) covers crashes and restores at small sizes, with honest servers and witnesses |
+| The ledger's rules, including crashes, witnesses and restores | Modeled in TLA+ before we build them | Four [models](models/README.md) cover, at small sizes and one at a time, crashes and restores, a server or witness that lies, a change of the server's keys, and new signing rules |
 | Fingerprints, hash trees and signatures | The standards' own examples, and another project's tool | Not started |
 | Steps that aren't allowed | Rust's types, so that they don't compile | Not started |
 | Saving and restoring | Tests on real databases | Not started |

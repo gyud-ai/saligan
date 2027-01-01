@@ -1,6 +1,15 @@
 # TLA+ models
 
-These models check Saligan's rules before they are built. So far there is one, `Register.tla`.
+These models check Saligan's rules before they are built. There are four:
+
+| Model | What it asks |
+| --- | --- |
+| [Register.tla](#the-register-in-everyday-trouble) | Do the register and its ledgers stay in step through crashes, outages and restores? |
+| [Lies.tla](#a-server-or-a-witness-that-lies) | What can a server or a witness that lies get away with? |
+| [Keys.tla](#a-change-of-the-servers-keys) | Does a change of the server's keys leave anyone behind, or let a thief in? |
+| [Policy.tla](#when-new-signing-rules-must-take-effect) | When can we say that a ledger is late in adopting new signing rules? |
+
+They are separate. No model puts a liar, a change of keys and a crash together.
 
 **A model describes a design. No code has been compared with it, because there is none yet.** A clean search means that nothing failed in the model, at the sizes given here, and nothing more. The design itself is still a proposal.
 
@@ -10,9 +19,9 @@ One small extra ledger, the register, lists all the others, and witnesses keep c
 
 | It covers | It doesn't cover |
 | --- | --- |
-| New ledgers, saving, and rounds that read the ledgers one after another | A server or witness that lies |
+| New ledgers, saving, and rounds that read the ledgers one after another | A server or witness that lies, which has [its own model](#a-server-or-a-witness-that-lies) |
 | A stop at any point, and a checkpoint that arrives late or never | Two copies of a server that run at the same time, and server marks |
-| A restore of either database, and an old copy that nobody knows was put back | Signing policies, and a change of keys |
+| A restore of either database, and an old copy that nobody knows was put back | Signing policies and a change of keys, which have their own models below |
 | New ledgers and a new register after a restore | Changes that are sent again, and an outside list that loses names |
 | One ledger that no longer contains what it had | Hashes and signatures, which are taken to work |
 | A restart that takes back the newest round that any answering witness holds, when more than half of three answer | The server's two signatures, and stopping to ask a person if one is missing or two rounds contradict each other |
@@ -71,6 +80,97 @@ Two more things came up:
 - **A ledger that isn't confirmed yet needs a line too.** Every round lists every number, but a ledger that isn't confirmed shouldn't be in a signed summary. The model gives it a line that says "waiting", with its old size.
 - **A restored database can forget an owner.** If the copy is older than that owner's first ledger, the owner's next ledger gets a new family, and nothing in it mentions the lost one. Only the register's line still shows that there was a ledger. The model reaches this case, and no rule here solves it.
 
+## A server or a witness that lies
+
+`Lies.tla` gives a liar one or both of the server's keys. With both, the liar stands for a server that lies itself. Other liars are witnesses. The checking tool gets an export that may be made up, and copies from more than half of the witnesses.
+
+| It covers | It doesn't cover |
+| --- | --- |
+| Two histories shown to different witnesses | Contents that never reach the witnesses |
+| A ledger that loses or changes entries between rounds | More than one ledger, openings and confirmations |
+| A false checkpoint signed with one stolen key | What happens after a person was asked |
+| One restore, in which a witness may lie | A second restore, and one that is interrupted |
+| Every export that the sizes allow | Hashes and signatures, which are taken to work |
+
+| Promise | In plain words |
+| --- | --- |
+| OneHistory | Two histories that contradict each other never both become final |
+| NoFalseFinal | With one key stolen, only what the real server signed becomes final |
+| ChangesShow | If the tool passes an export, it has every round and entry that a final checkpoint covered |
+| NoFalseAlarm | A witness that lies can't make an honest server look guilty while no key is stolen |
+| TakenIsReal | With one key stolen, a restore takes back only what the real server signed |
+| RestoreKeepsFinal | A restore takes back every final round. With both keys stolen, this isn't promised |
+
+**The table of witnesses in the design held at the sizes searched.** With three witnesses, one that lies lets two histories become final, or hides a final round in a restore. Four can have one that lies, and so can six. Five can't, because three of them are already more than half.
+
+**These rules turned out to be needed:**
+
+- **The tool has to compare a ledger with every round,** not only with the last. A register can say in a later round that a ledger shrank. Witnesses sign that, because they don't look at the ledgers, and it can become final.
+- **The tool has to get copies from more than half of the witnesses.** An export alone can leave out the latest rounds.
+- **A restore has to stop if the newest round has only one of the server's two signatures.** Otherwise a false round takes the place of a real one.
+
+**One stolen key is still enough to cause trouble.** A witness needs only one valid signature, as the public protocol says. So a thief can make honest witnesses sign a false checkpoint, and they then refuse the real ones. Nothing false becomes final, but nothing real may either, until a person steps in. The design describes that, and no model covers it.
+
+## A change of the server's keys
+
+`Keys.tla` changes the server's pair of keys once or twice while some witnesses are away. A liar may have single keys, or find a whole old pair after the change.
+
+| It covers | It doesn't cover |
+| --- | --- |
+| Requests that arrive late or never, with all signatures or only one | A pair that is stolen before the change |
+| A witness that signs with the old pair and never gets the entry that names the new one | A restore during a change |
+| A witness that is away for two changes | A witness that only follows the standard, and is changed by hand |
+| One witness of four that says it moved, and didn't | Whether anything ever finishes |
+
+| Promise | In plain words |
+| --- | --- |
+| CanCatchUp | No honest witness needs to have its keys changed by hand, unless a liar fooled it |
+| ToolCanFollow | For every change, the server still has a final checkpoint with all four signatures |
+| CanSign | While its pair exists, a witness can check every new checkpoint |
+| EnoughGoOn | When an old pair is destroyed, enough witnesses already use the new one |
+| NoForeignKeys | Without a whole pair, a thief can't make a witness trust other keys |
+| NoFalseFinal | A false checkpoint never becomes final, also if the old pair turns up after the change |
+
+**The proposed design has a gap here.** The server keeps the first final checkpoint with all four signatures, for witnesses that were away. But a witness may already have signed a later one with the old pair, without getting the entry. The first one is then too old for it, and the signatures that it misses on the later one may be gone with the old pair.
+
+**What helps in the model:** the server also keeps the last checkpoint that has all four signatures (`KeepLast`). That one is never older than what such a witness signed. It may not be final, so the server still needs the first final one too, for the checking tool (`KeepFinal`).
+
+**One rule wasn't shown to be needed.** The design changes keys one change at a time. Two changes that overlap broke no promise either, if every pair that still exists signs.
+
+## When new signing rules must take effect
+
+A ledger may adopt new rules once the server knows that a round that covers them is final. An auditor sees later which rounds are final, but not when the server knew. So the checking tool counts final rounds. `Policy.tla` asks how many it takes before "late" is fair.
+
+| It covers | It doesn't cover |
+| --- | --- |
+| Requests and answers that are lost, late or repeated, and old rounds that become final late | A server that hides what it knows |
+| Witnesses that can't be reached for a while | A ledger that can't reach the register |
+| A register that is restored, and forgets what it knew to be final | A restore that loses the new rules |
+| One witness of four that lies | Several new versions at once |
+
+| Promise | In plain words |
+| --- | --- |
+| NeverUnfair | When the deadline round was held, the server already knew that it could adopt |
+| CountGoesOn | A restore doesn't start the count again |
+| LostStaysLost | A round that a restore left out never becomes final |
+
+**With three or four witnesses, the deadline is the fourth final round that covers the new rules.** With three witnesses, the third is too early. Each of three rounds can be final while the server knows that of none, because the last answers haven't arrived yet.
+
+**More witnesses can need a later deadline.** With five, the fourth round is too early too. We think the number is all witnesses, less a majority, plus three: four for three or four witnesses, and five for five or six. We worked that out by hand. Complete searches confirm that the fourth round is enough for three and for four witnesses, and nothing more.
+
+This uses a rule of the public protocol: a request has to name the witness's last checkpoint (`NamesLast`). It also needs the server to ask for signatures on its newest round only (`NewestOnly`).
+
+**A restore needs two more rules,** because the new register forgets what the old one knew:
+
+- **It holds no second round before it knows that its first is final** (`WaitFirst`).
+- **Its first round is never the deadline** (`SkipFirst`). It does count toward the number.
+
+**A witness that lies needs one more signature.** It can sign, keep quiet about it, and show the signature to the auditor later. So for this count, a round needs one signature more than usual for each witness that may lie (`Sure`). With four witnesses that is all four. If one is away for long, the count doesn't go on.
+
+**What this leaves open.** A server that is restored after every single round never reaches a deadline. The rounds show that it happened, and the model doesn't say what the tool should make of it.
+
+None of this needs the rounds to carry witnesses' signatures, and the count doesn't compare clocks.
+
 ## How to run it
 
 You need Java 11 or newer and `tla2tools.jar`, which the [TLA+ project](https://github.com/tlaplus/tlaplus/releases) publishes.
@@ -79,11 +179,15 @@ You need Java 11 or newer and `tla2tools.jar`, which the [TLA+ project](https://
 TLA2TOOLS_JAR=<path to tla2tools.jar> ./check.sh
 ```
 
-`./check.sh quick` leaves out the searches through every state, which take longest. [runs.txt](runs.txt) lists every run.
+`./check.sh quick` leaves out the searches through every state, which take longest. `MODELS="Lies Keys"` runs only those models. [runs.txt](runs.txt) lists every run.
 
 ## Results
 
-Checked with TLC 2.19 and Java 27 on an Apple silicon Mac, on 1 January 2027. In every search there were three witnesses, of which two must hold a checkpoint and two must answer.
+Checked with TLC 2.19 and Java 27 on an Apple silicon Mac, on 1 and 2 January 2027.
+
+### Register
+
+In every search there were three witnesses, of which two must hold a checkpoint and two must answer.
 
 **Every state of each setup below was searched, and no promise broke.** All of them have `WaitClosed` and `MarkFrozen`, except the last two.
 
@@ -106,3 +210,34 @@ The last two searched only the promises that hold without those rules: all but R
 **Each of the 12 cases that matter was reached,** such as a restore in the middle of a round, a register that forgot a ledger that is still in use, and a ledger that grew back to the same size with other entries.
 
 **Larger sizes aren't shown to be safe.** A search with two restores in one database, 3 entries and 2 rounds was too large to finish, and was stopped. Two owners were searched with one restore only. Nothing was searched with more than three witnesses.
+
+### Lies, Keys and Policy
+
+**Every state of each setup below was searched, and no promise broke.** "3, 2 sign" means three witnesses, of which two must sign.
+
+| Model | Witnesses | Setup | Different states |
+| --- | --- | --- | --- |
+| Lies | 3, 2 sign | No key stolen | 320 |
+| Lies | 3, 2 sign | One key stolen | 48,268 |
+| Lies | 3, 2 sign | Both keys stolen | 81,466 |
+| Lies | 4, 3 sign, one lies | One key stolen | 49,199 |
+| Lies | 4, 3 sign, one lies | Both keys stolen | 100,165 |
+| Lies | 6, 4 sign, one lies | Both keys stolen | 2,772,880 |
+| Keys | 3, 2 sign | One change, 3 entries | 28,516 |
+| Keys | 3, 2 sign | One change, 3 entries, and the old pair turns up later | 32,186 |
+| Keys | 4, 3 sign, one lies | One change, 3 entries | 28,516 |
+| Keys | 3, 2 sign | One change, 4 entries, one key stolen | 2,619,022 |
+| Keys | 3, 2 sign | Two changes, 4 entries | 744,671 |
+| Keys | 3, 2 sign | Two changes that may overlap, 4 entries | 2,336,895 |
+| Keys | 3, 2 sign | Two changes, 4 entries, one key of each kind stolen from two pairs | 5,581,264 |
+| Policy | 3, 2 sign | 6 rounds | 3,077,591 |
+| Policy | 4, 3 sign | 5 rounds | 6,018,768 |
+| Policy | 4, 3 sign, one lies | 5 rounds, and all four signatures to count | 201,252 |
+| Policy | 3, 2 sign | 5 rounds, 1 restore | 11,339,761 |
+| Policy | 3, 2 sign | 4 rounds, 2 restores | 6,483,544 |
+
+Every search in Lies had at most two rounds, one ledger with up to two entries, and one restore.
+
+**Each rule was switched off,** and a promise broke each time, except for the one about overlapping changes of keys. **Each of the 14 cases that matter was reached,** such as a witness that missed two changes, and a deadline after a restore.
+
+**Larger sizes aren't shown to be safe.** A search of Policy with two restores and 5 rounds was too large, and was stopped. That five witnesses can use the fifth round hasn't been shown by a complete search. Nothing is shown for more rounds, more restores and more witnesses than the table lists.
