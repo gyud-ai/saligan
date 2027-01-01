@@ -31,6 +31,8 @@ An adapter never computes a fingerprint and never decides whether a change is al
 
 The host application opens a transaction in its own database and hands it over. The adapter works inside it and never commits it. The host application does that.
 
+So it's the host application that sees when a commit's result isn't known, for example because the connection was lost. It must treat the change as "not known", never as saved or failed, and send it again with the same idempotency key.
+
 | Used for | What the adapter does |
 | --- | --- |
 | Saving | Lock a ledger and read its last number |
@@ -53,7 +55,7 @@ The outside list, the witnesses, the signing keys, the clock and the source of r
 | 3 | What was reported as saved survives a crash or power cut | A gap without a restore. **Can't be used** |
 | 4 | An idempotency key is found if it was saved before, in any ledger of the family | One change can be recorded twice. **Can't be used** |
 | 5 | Bytes come back exactly as they went in | Honest records fail the check. **Can't be used** |
-| 6 | If it isn't known whether a save worked, the adapter says so. It never guesses | The host application may drop a change or report one that isn't there. **Can't be used** |
+| 6 | After a commit whose result isn't known, the storage can be asked again, and the answer is right: the change is there in full, or not at all | The host application may drop a change or report one that isn't there. **Can't be used** |
 | 7 | Reading shows one moment, not a mix | An export or a round can be wrong. **Can't be used** |
 | 8 | An event's contents can be deleted while its entry stays | Contents can never be deleted. Events must then be kept somewhere else |
 | 9 | Storage refuses to edit an entry | Mistakes are easier to make. Edits still show against the witnesses' copies |
@@ -144,7 +146,7 @@ There is one set of tests, written against the port. Every adapter runs all of i
 | A failure put in after each step | Neither the host application's change nor any entry is kept |
 | The program is killed at random moments | After starting again, each change has all its entries or none |
 | A stop right after the commit, before the answer | Everything is there, and sending again adds nothing |
-| The connection is lost during the commit | The adapter says "not known", and sending again settles it |
+| The connection is lost during the commit, and the same change is then sent again with the same key | One set of entries, whether or not the first commit worked |
 | Reading an event back | The same bytes, also with unusual characters, zero bytes, an empty event and the largest one allowed |
 | Reading while others save | A complete ledger up to one number |
 | The program is killed right after a mark was reported as saved | The mark is still there |

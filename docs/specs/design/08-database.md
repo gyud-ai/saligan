@@ -31,15 +31,15 @@ All of this is one transaction:
 2. Look for the idempotency key in the whole family. If it is there, compare the events, save nothing and answer.
 3. Read the signing policy that this ledger follows, and check the signatures.
 4. Check that there is room and that the ledger isn't closed.
-5. Give each event the next number, the time and a new secret, and compute its seal and fingerprint.
+5. Give each event the next number, the time and a secret, and compute its seal and fingerprint. The secret is a new one, except for a signed event. That keeps the secret the server made for it before the person signed, because the signature depends on it.
 6. Save the host application's own change, the events, the windows, the entries and the new last number.
 7. Commit. Either all of it is kept, or nothing is.
 
 | | PostgreSQL | SQLite and SQLCipher |
 | --- | --- | --- |
-| The lock | `SELECT ... FOR UPDATE` on the ledger's row, at isolation level `READ COMMITTED`, so that step 2 sees what the last holder saved | `BEGIN IMMEDIATE`, which locks the whole database for writing |
+| The lock | `SELECT ... FOR UPDATE` on the ledger's row, at isolation level `READ COMMITTED`, so that step 2 sees what the last holder saved | The host application starts its transaction with `BEGIN IMMEDIATE`, which locks the whole database for writing. The adapter checks that the lock is held, with [`sqlite3_txn_state`](https://www.sqlite.org/c3ref/txn_state.html), and refuses otherwise |
 | Several ledgers at once | They don't wait for each other | One writer at a time |
-| Safe on the disk | `synchronous_commit` must not be off | `PRAGMA synchronous = FULL` |
+| Safe on the disk | `fsync` and `full_page_writes` must be on, and `synchronous_commit` must not be off. The adapter checks the first two when it starts, and the last in every transaction, because a session can change it | `PRAGMA synchronous = EXTRA`, with the journal mode `WAL` or `DELETE`. The adapter checks both |
 
 A database's own counter isn't used for entry numbers, because it can leave a gap when a transaction fails.
 
@@ -256,7 +256,7 @@ Every connection must set these, because SQLite doesn't store them all in the fi
 | --- | --- |
 | `PRAGMA foreign_keys = ON` | Otherwise the references aren't checked |
 | `PRAGMA recursive_triggers = ON` | Without it, `REPLACE` [deletes rows without running the delete rules](https://www.sqlite.org/lang_conflict.html) |
-| `PRAGMA synchronous = FULL` | A saved change must survive a power cut |
+| `PRAGMA synchronous = EXTRA` | A saved change must survive a power cut. With a rollback journal, `FULL` [may lose the last change](https://www.sqlite.org/pragma.html#pragma_synchronous). In `WAL` mode the two are the same |
 | `PRAGMA secure_delete = ON` | [Overwrites deleted contents with zeros](https://www.sqlite.org/pragma.html#pragma_secure_delete) |
 
 ## Deleting contents

@@ -117,10 +117,10 @@ An event is deleted whole, never in part. A host application that must keep some
 | --- | --- |
 | The event, its format, its time saved, its signatures and its secret | The number, the fingerprint, the idempotency key, the place, the count and the event seal |
 
-- The entry never changes, so every later check still works.
+- The entry never changes, so its number, its fingerprint and the tree can still be checked. If a person signed a change of several events and one of them is deleted, that signature can't be checked any more, because it covers them all. The tool then says "not checked" for it.
 - With the secret gone, nobody can test a guess against the seal.
 - **The deletion is an event of its own.** It says which entry's contents were deleted, when, and under which rule. It never says what they were. Its exact bytes aren't laid out yet.
-- If a key must go too, the host application may delete it together with the event seal, once the event itself is deleted. That entry's check for repeats then says "not checked", and a late resend would be saved as new.
+- If a key must go too, the host application may delete it once every event of that change is deleted. It then goes from all the entries of the change at once, together with their event seals, because a copy left on one of them would still be readable. The deletion's entry says that the key went too. The check for repeats then says "not checked" for those entries, and a late resend would be saved as new.
 
 ## Why it is built this way
 

@@ -5,6 +5,7 @@ The tool works offline and without the servers. It gets:
 - the export of one or more ledgers, and of the register if there is one;
 - the checkpoints that **the witnesses** give, and their copies of the register;
 - a list of the keys to trust, which must not come with the export;
+- the server's signature lines for each checkpoint, which may come with the export. A witness may keep only the kind that it checks. Lines are used only if they fit the name, size and hash in the witness's copy. It doesn't matter who supplies them, because they are checked against the trusted keys;
 - the names from the outside list, if there is one.
 
 ## Results
@@ -34,13 +35,13 @@ Each result comes with the numbers of the entries it covers.
 | Witnesses | There are fewer good signatures than needed | The list names no witnesses |
 | Growth | Two rounds or checkpoints of one ledger contradict each other. Every round is compared, not only the first and last | There is only one |
 | Set | A number or line is missing in the register, or a ledger isn't the one registered | There is no register, or it wasn't given |
-| Restarts | A ledger that witnesses hold or the list names isn't named by any entry, or a size or root is wrong | The witnesses' other ledgers, or the list, weren't given |
+| Restarts | Another ledger of the family that witnesses hold or the list names isn't named by any entry, or a size or root is wrong | The witnesses' other ledgers, or the list, weren't given |
 | Confirmed | A checkpoint covers no confirmation where one was needed | The ledger isn't confirmed yet. The tool says since when |
 | Repeats | One idempotency key was used for two changes in ledgers of one family that are both still there | The key was deleted |
-| People's signatures | Signing was on and a signature is missing, wrong, for another change, or by an unknown or withdrawn key. Or signing was off and there is one | Signing was off, or the signature's type is unknown to the tool |
+| People's signatures | Signing was on and a signature is missing, wrong, for another change, by an unknown key, or by a key that was withdrawn in an earlier entry. Or signing was off and there is one | Signing was off and there is none, the signature's type is unknown to the tool, or another event of the same change was deleted |
 | Signing policy | A copy differs from the register's, a version lacks approvals, or a ledger was late in adopting stricter rules | The register wasn't given. The ledger's own copy is still used |
 
-An entry without an idempotency key passes only if its contents are one of Saligan's own events that have none.
+An entry without an idempotency key passes only if its contents are one of Saligan's own events that have none. If a deletion says that the key was deleted, the entry shows as "contents deleted", and its place in the tree is still checked.
 
 The time saved is shown as the server's claim. The tool points out one that doesn't fit between the rounds around its entry.
 

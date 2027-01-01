@@ -85,7 +85,7 @@ The register holds the official policy. Every ledger holds a full copy, so an au
 
 - **Who may change it.** Each version lists the approvers' keys and how many must sign. We suggest two of three. Then a dishonest server can't loosen the rules by itself. Approvers' keys should belong to a role and not a person, because they are never deleted.
 - **How late a ledger may be.** We suggest two rounds. Events saved after that under looser, older rules are reported as late.
-- **One ledger may be stricter, never looser.**
+- **One ledger may be stricter, never looser.** It can turn signing on by itself only if the shared policy allows at least one type of signature. Otherwise nobody could sign, and every such event would be refused.
 - **Without a register,** each ledger still has its copy. But a ledger that was left behind shows only when someone compares ledgers.
 
 **If the register restarts,** its round numbers start again:

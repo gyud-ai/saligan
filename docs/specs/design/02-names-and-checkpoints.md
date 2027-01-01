@@ -28,7 +28,7 @@ Entries count from 1 and leaves from 0: entry *n* is leaf *n* − 1. In code, an
 
 ## The checkpoint
 
-A checkpoint is a [C2SP tlog-checkpoint](https://c2sp.org/tlog-checkpoint@v1.1.0) with exactly three lines of text and two signatures by the server.
+A checkpoint is a [C2SP tlog-checkpoint](https://c2sp.org/tlog-checkpoint@v1.1.0) with exactly three lines of text and two signatures by the server, one of each kind below. While the server's keys are being changed it has four, two from the old pair and two from the new one.
 
 ```
 <ledger's name>
@@ -111,6 +111,8 @@ It hides what is sent, and it changes no fingerprint, checkpoint or other format
 1. An entry names the new pair of public keys.
 2. From then on the server signs with both pairs.
 3. The old pair is destroyed once *Need* witnesses have moved to the new one.
+
+Signatures count as a pair: a reader needs both signatures of one pair that it trusts, and never one from each pair. It ignores a pair that it doesn't know. If it knows both pairs, all four must be right.
 
 A witness moves when it accepts a checkpoint that covers that entry and is signed with both pairs. A witness that only follows the standard can't read the entry, so whoever runs it changes the keys by hand.
 
