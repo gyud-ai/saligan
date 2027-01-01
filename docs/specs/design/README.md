@@ -8,8 +8,8 @@ Saligan is meant to be a small Rust library that lets a host application keep an
 
 1. A host application saves a change in its own database. In the same transaction, Saligan adds an **entry**: a number and a sealed fingerprint of what happened.
 2. At regular times by the clock, such as once an hour, a small extra ledger, called the **register**, writes down how many entries every ledger has, and its hash. This is a **round**.
-3. The server signs a short summary of the register, called a **checkpoint**. **Witnesses**, who should be independent of the operator, check that nothing earlier changed, sign it too, and keep a copy.
-4. Later, anyone with an export, the witnesses' copies and a list of keys to trust, which must come from somewhere else, can run the **checking tool**, offline, to see whether the records still match.
+3. The server signs a short summary of the register, called a **checkpoint**. **Witnesses**, who should be independent of the operator, check that nothing earlier in the register changed, sign it too, and keep a copy.
+4. Regularly, such as once a day, or whenever someone wants to know, anyone with an export, the witnesses' copies and a list of keys to trust, which must come from somewhere else, can run the **checking tool**, offline, to see whether the records still match.
 
 ```mermaid
 flowchart LR
@@ -68,6 +68,7 @@ An event's contents can be deleted. Its entry stays, and the rest still checks o
 - Fully protect entries made since the last final round.
 - Say how much was lost in a restore, only that something may be missing.
 - Survive enough witnesses working together with the operator, or show that they do.
+- Show outsiders that one of several ledgers lost entries, until someone runs the checking tool. Witnesses check only the register.
 - Find a ledger that was never registered.
 - Protect a change that was saved apart from its entry, until the entry is made. The first adapters always save them together.
 - Prove when something was done. Times come from computers' own clocks.

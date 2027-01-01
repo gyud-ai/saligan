@@ -73,10 +73,14 @@ As C2SP says, one valid signature from a key that the witness trusts is enough, 
 
 With a register, witnesses watch the register and not every ledger. There are two kinds:
 
-| Kind | What it checks | What it keeps |
+| Kind | What it checks before it signs | What it keeps |
 | --- | --- | --- |
 | Standard witness | That the register only grew | The latest checkpoint |
-| Saligan witness | Also that every ledger in the round only grew | Every checkpoint, and the register's contents |
+| Saligan witness | The same | Every checkpoint, and the register's contents |
+
+**No witness checks that each ledger in a round only grew.** tlog-witness says when a witness refuses, and a ledger that shrank isn't one of the reasons. The [checking tool](06-checking-tool.md#routine-checks) finds that instead, from the register's contents that Saligan witnesses keep. So it shows only once someone runs the tool.
+
+The register's contents reach a Saligan witness separately, because a tlog-witness request has no place for them. We propose that the server sends them first, and asks for a signature once the witness has them. A witness still has to sign if they are missing or don't match the checkpoint. It then says so to anyone who asks for its copy. How they are sent isn't settled.
 
 **A checkpoint is final** once it has both of the server's signatures and enough witnesses have signed it. A witness saves a checkpoint before it signs, so those witnesses also hold it. Enough means **more than half of all the witnesses**, counting those that are away.
 
@@ -93,6 +97,8 @@ A round that isn't final is still evidence. If a witness holds one that contradi
 What being final doesn't show:
 
 - **That the records are true,** or that the server's keys weren't stolen. A thief with both keys can add false entries after the real ones, and witnesses would sign them.
+- **That every ledger in it only grew.** The register can grow as it should and still list a ledger that lost entries. Only the checking tool finds that.
+- **That a witness has the round's contents.** A server that skips sending them can still get signatures.
 - **That nothing newer exists.** A newer round may be waiting for witnesses.
 
 An operator can also keep witnesses away, and then no new round becomes final. That can't be prevented, but it shows: each witness's signature has a time from its own clock, so the final rounds before and after have a gap between them.
@@ -116,7 +122,7 @@ It matters because a witness that the operator controls is one that may lie. Wit
 
 **A public blockchain as an extra copy.** A host application may add an adapter that posts the register's fingerprint to one. That gives a dated copy that the operator can't quietly change. It doesn't count as a witness, because a blockchain doesn't check that the register only grew. Each post is public for good, and shows when the register was active. This is optional, and not planned for the first release.
 
-**Before the server signs,** it asks the witnesses what they hold. It signs only if its ledger extends that. If not, it signs nothing and alerts a person. If the witnesses can't be reached, only the checkpoint waits. Saving goes on, and so do the rounds. Once the witnesses are back, the server sends them only the newest checkpoint, with the contents of the rounds in between. It asks for an older one only when a witness missed a [change of keys](#changing-the-servers-keys), and that one is final already. A request that was held up on the way can still make an older round final later. The limit for new signing rules [has to allow for that](04-signing.md#one-policy-for-all-ledgers).
+**Before the server signs,** it asks the witnesses what they hold. It signs only if its ledger extends that. If not, it signs nothing and alerts a person. If the witnesses can't be reached, only the checkpoint waits. Saving goes on, and so do the rounds. Once the witnesses are back, the server sends them the contents of the rounds in between, and then only the newest checkpoint. It asks for an older one only when a witness missed a [change of keys](#changing-the-servers-keys), and that one is final already. A request that was held up on the way can still make an older round final later. The limit for new signing rules [has to allow for that](04-signing.md#one-policy-for-all-ledgers).
 
 ## Protecting the connections
 

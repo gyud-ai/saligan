@@ -85,7 +85,7 @@ We have no model of the marks yet, and need one before building them.
 The register is a ledger, so it closes and starts again by the same rules. Its contents come back from the witnesses' copies. **This is what we propose:**
 
 1. More than half of the witnesses answer, and each says what it holds.
-2. The server takes the newest round that any of them holds, final or not, if both of the server's signatures on it are valid. A Saligan witness therefore keeps every signature line that it was given.
+2. The server takes the newest round that any of them holds, final or not, if both of the server's signatures on it are valid. A Saligan witness therefore keeps every signature line that it was given. If none of them has that round's contents, the server takes nothing and asks a person.
 3. Otherwise, or if two rounds contradict each other, it takes nothing and asks a person. One stolen key is enough to make such a round, and going back to an older one without a word could hide a loss.
 
 A witness that has answered signs nothing more for the old register, so that a round that was left out can't become final later. What was taken back is final once a round of the new register is.

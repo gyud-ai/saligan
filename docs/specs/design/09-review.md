@@ -22,7 +22,7 @@ Everything else in these files is a proposal, including the details of those dec
 ## Open
 
 1. Who the witnesses should be, and what we advise about their independence, which Saligan can't check. At least three are needed, and more than half must sign. We suggest four, because with three none may lie.
-2. Whether a standard witness may count toward those that must sign.
+2. Whether a standard witness may count toward those that must sign. It makes the same checks as a Saligan witness, but keeps no copy of the register's contents.
 3. How often to hold a round, and whether to hold one early after a set number of entries. Whatever comes after the last final round isn't fully protected from outside.
 4. How long a ledger may stay unconfirmed, or new signing rules may wait for a final round, before that counts as a failure. Also how to count the final rounds that a ledger has for adopting new signing rules. [04](04-signing.md#one-policy-for-all-ledgers) lists what the count has to get right. It needs a model first, and the model has to include repeated restarts of the register. If each round listed the earlier ones that the server knew to be final (see 21), the count might not need the witnesses' clocks.
 5. Whether to allow passkeys that aren't quantum-safe.
@@ -43,6 +43,8 @@ Everything else in these files is a proposal, including the details of those dec
 20. Where to keep the record of whose ledger is whose, so that a restore can't lose it and whoever runs the outside list doesn't learn it.
 21. Whether each round should carry the witnesses' signatures that made an earlier round final. An auditor could then see in the register itself which rounds were final, and a restored server could tell for each round whose signatures a later round already holds. It still couldn't tell for the newest ones. With three ML-DSA-44 signatures and hourly rounds, that adds about 64 MB a year. It would change what a round holds, so it has to be settled before the formats are frozen. We have no model of it.
 22. Whether a restored register may take back a round that isn't final, as we propose, and what a person does when that round has only one of the server's two signatures.
+23. How the register's contents reach the witnesses, and how a witness says that it doesn't have them.
+24. How often to run the checking tool, and how often in full. We suggest a short check once a day. Also what the tool saves between checks, and how an operator gives out only what is new.
 
 ## Hard to change later
 

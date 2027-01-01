@@ -27,6 +27,7 @@ Even when it works as planned, Saligan won't:
 
 - Show that a record was true, or that everything was recorded.
 - Protect entries made since the last checkpoint that witnesses signed.
+- Show outsiders that one of several ledgers lost entries, until someone runs the checking tool. Witnesses check only the list of ledgers, called the register.
 - Say how much was lost in a restore, only that something may be missing.
 - Hold up if enough witnesses work together with whoever runs the system.
 - Prove when something was done. Times come from computers' own clocks.

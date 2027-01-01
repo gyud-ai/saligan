@@ -33,7 +33,7 @@ Each result comes with the numbers of the entries it covers.
 | Root | The entries don't give the hash in a round or checkpoint | No witness's copy was given, or the entries come after the last one |
 | Server's signatures | Either of the two is missing or wrong, or is from the wrong pair of keys | Its keys aren't on the list |
 | Witnesses | No round or checkpoint that was given is [final](02-names-and-checkpoints.md#witnesses) | The list names no witnesses, or the entries come after the last final one |
-| Growth | Two rounds or checkpoints of one ledger contradict each other. Every round is compared, not only the first and last, and also those that aren't final | There is only one |
+| Growth | Two rounds or checkpoints of one ledger contradict each other. Every round is compared, not only the first and last, and also those that aren't final | There is only one, or a proof or a round's contents weren't given |
 | Set | A number or line is missing in the register, or a ledger isn't the one registered | There is no register, or it wasn't given |
 | Restarts | Another ledger of the family that any witness holds isn't named by any entry, or a size or root is wrong | The witnesses' other ledgers, or the list, weren't given. Or a name is only on the list, and no entry names it and no witness holds it. The tool shows the name |
 | Confirmed | A checkpoint covers no confirmation where one was needed | The ledger isn't confirmed yet. The tool says since when |
@@ -60,6 +60,27 @@ The time saved is shown as the server's claim. The tool points out one that does
 The tool lists the witnesses whose signatures it counted, and always says that it can't tell whether they are independent of the operator.
 
 A signature type that isn't quantum-safe is always named in the result.
+
+## Routine checks
+
+With a register, witnesses don't check that each ledger only grew, so someone has to run the tool regularly. We suggest once a day. The shorter the wait, the sooner a change shows. It's best run by someone that the operator doesn't control, such as an auditor. Saligan can't tell whether anyone runs it.
+
+There are two kinds of check:
+
+| | Full check | Short check |
+| --- | --- | --- |
+| Starts from | The first entry | The last checkpoint that this checker accepted and saved itself |
+| Register | All of it | Proof that it extends the saved checkpoint, and then every round since |
+| Each ledger | Every entry is hashed again, and compared with every round | Proof that it only grew from each round to the next, and the new entries are hashed |
+| Misses | Only what the tool [can't show](#what-the-tool-cant-show) | Also a change to an older entry in the database, made after it was last read |
+
+- **The first check is always a full one,** and so is the first after the register starts again. A full check is also needed now and then, because a short one doesn't read old entries again. How often isn't settled.
+- **Looking only at the latest checkpoint isn't enough.** A ledger could shrink in one round and grow back in a later one. So every round since the last check is compared with the one before it.
+- **A proof that a ledger only grew is small.** It takes a few dozen hashes at most, even for a ledger with millions of entries. If nothing changed in a ledger, its size and hash are the same and no proof is needed.
+- **A ledger fails** if it got smaller, if its hash changed while its size didn't, or if a proof is wrong. If a proof is missing, the result is "not checked", and the tool names the ledger and the rounds. An operator who hides something may simply not give the proof, so that needs an answer.
+- **The checker keeps its saved checkpoint and results** where the operator can't change them. Otherwise the next check could start from a false one.
+
+The rounds' contents come from the witnesses. The new entries and the proofs come from the operator, and don't have to be trusted, because they are checked against the rounds. Some checks, such as those for repeats and for people's signatures, also need facts from older entries. What the tool saves for them, and how the operator gives out only the new part of an export, isn't settled.
 
 ## Files from strangers
 
