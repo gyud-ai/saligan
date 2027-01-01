@@ -76,7 +76,8 @@ From then on, it treats the earlier names as unknown when a checkpoint arrives. 
 - The server sends what such a witness always needs: the entry that names the new pair, a checkpoint of the old register with all four signatures, and the proofs. They go through the `contents` call, because the old register takes no more checkpoints.
 - The witness checks them by the same rules as before. If they pass, it moves to the new pair for the new register too.
 - It signs nothing for the old register, and the size in its state stays the same. It saves the checkpoint apart from the ones it signed.
-- If it missed several changes, each such checkpoint must extend the one before it, and the first must extend the last one that the witness accepted before closing. So two that contradict each other can't both pass.
+- If it missed several changes in one register, each such checkpoint must extend the one before it, and the first must extend the last one that the witness accepted before closing. So two that contradict each other can't both pass.
+- If it missed changes in several registers, it goes through them from the oldest to the newest. Each register is a tree of its own, so a checkpoint never has to extend one of another register. For a register that the witness never saw, the first checkpoint extends nothing. What links the registers is the pair of keys: all four signatures include those of the pair that the witness has reached so far. It accepts such a checkpoint only for a name in the close call, or for the new register itself.
 - The server may have lost that checkpoint in the restore. It then takes it from another witness. If nobody has it, a person gives the witness the new pair by another way.
 
 - **The same call again** gets the same answer.
