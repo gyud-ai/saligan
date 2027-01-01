@@ -91,11 +91,10 @@ impl FromStr for Origin {
         if name.len() > usize::from(u8::MAX) {
             return Err(InvalidOrigin::TooLong(name.len()));
         }
-        let forbidden = |c: char| c == '+' || c.is_whitespace() || c < ' ';
-        if let Some(c) = name.chars().find(|&c| forbidden(c)) {
-            return Err(InvalidOrigin::Forbidden(c));
+        match forbidden_character(name) {
+            Some(c) => Err(InvalidOrigin::Forbidden(c)),
+            None => Ok(Self(name.to_owned())),
         }
-        Ok(Self(name.to_owned()))
     }
 }
 
@@ -103,6 +102,12 @@ impl fmt::Display for Origin {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.0)
     }
+}
+
+/// Finds a character that C2SP doesn't allow in a name.
+fn forbidden_character(name: &str) -> Option<char> {
+    name.chars()
+        .find(|&c| c == '+' || c.is_whitespace() || c < ' ')
 }
 
 /// When the server says that it signed, in whole seconds since the start of 1970 in UTC.
@@ -189,10 +194,33 @@ impl SignedCheckpoint {
     }
 }
 
+/// The name in a signature line. It can be anyone's, and C2SP sets no limit on its length, unlike that
+/// of an [`Origin`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct KeyName(String);
+
+impl KeyName {
+    fn parse(name: &str) -> Option<Self> {
+        (!name.is_empty() && forbidden_character(name).is_none()).then(|| Self(name.to_owned()))
+    }
+}
+
+impl From<&Origin> for KeyName {
+    fn from(origin: &Origin) -> Self {
+        Self(origin.0.clone())
+    }
+}
+
+impl PartialEq<Origin> for KeyName {
+    fn eq(&self, origin: &Origin) -> bool {
+        self.0 == origin.0
+    }
+}
+
 /// One signature line.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct SignatureLine {
-    name: Origin,
+    name: KeyName,
     key_id: [u8; 4],
     signature: Vec<u8>,
 }
@@ -203,7 +231,7 @@ impl SignatureLine {
         bytes.extend_from_slice(&self.signature);
         format!(
             "{SIGNATURE_START}{} {}\n",
-            self.name,
+            self.name.0,
             Base64::encode_string(&bytes)
         )
     }
@@ -216,7 +244,7 @@ impl SignatureLine {
             return None;
         }
         Some(Self {
-            name: name.parse().ok()?,
+            name: KeyName::parse(name)?,
             key_id: *key_id,
             signature: signature.to_vec(),
         })

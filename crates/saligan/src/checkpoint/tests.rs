@@ -136,7 +136,7 @@ fn other_libraries_make_and_accept_the_same_signatures() {
     let ed25519 = ed25519_dalek::SigningKey::from_bytes(&[1; 32]);
     let signature = ed25519.sign(body.text().as_bytes()).to_bytes();
     let ed25519_line = SignatureLine {
-        name: body.origin.clone(),
+        name: (&body.origin).into(),
         key_id: public.ed25519_id(),
         signature: signature.to_vec(),
     };
@@ -167,7 +167,7 @@ fn other_libraries_make_and_accept_the_same_signatures() {
     let mut signature = time().as_unix_seconds().to_be_bytes().to_vec();
     signature.extend_from_slice(&made_there.encode());
     let ml_dsa_44_line = SignatureLine {
-        name: body.origin.clone(),
+        name: (&body.origin).into(),
         key_id: public.ml_dsa_44_id(),
         signature,
     };
@@ -300,7 +300,7 @@ fn refuses_a_signature_without_a_time() {
         let mut signature = seconds.to_be_bytes().to_vec();
         signature.extend_from_slice(&made.encode());
         let line = SignatureLine {
-            name: body.origin.clone(),
+            name: (&body.origin).into(),
             key_id: ours.public_keys().ml_dsa_44_id(),
             signature,
         };
@@ -334,9 +334,8 @@ fn ignores_unknown_signatures_up_to_the_limit() {
     let with_others = |others: usize| {
         let lines: String = (0..others)
             .map(|n| {
-                let name = format!("witness.example/{n}")
-                    .parse()
-                    .expect("the name is valid");
+                let name =
+                    KeyName::parse(&format!("witness.example/{n}")).expect("the name is valid");
                 SignatureLine {
                     name,
                     key_id: [0; 4],
@@ -355,6 +354,47 @@ fn ignores_unknown_signatures_up_to_the_limit() {
     }
     let result = parse(&with_others(MAX_SIGNATURES - 1)).err();
     assert_eq!(result, Some(ParseError::TooManySignatures));
+}
+
+/// A key is known by its name and ID together. Either one alone can belong to someone else.
+#[test]
+fn ignores_unknown_signatures_with_a_known_name_or_id() {
+    let keys = keys(1);
+    let text = sign(&keys);
+    let public = keys.public_keys();
+    let (ours, theirs) = (NAME, "witness.example/1");
+    let unknown_id = [0; 4];
+    for (name, key_id) in [
+        (theirs, public.ed25519_id()),
+        (theirs, public.ml_dsa_44_id()),
+        (ours, unknown_id),
+    ] {
+        let line = SignatureLine {
+            name: KeyName::parse(name).expect("the name is valid"),
+            key_id,
+            signature: vec![7; 72],
+        };
+        let text = format!("{text}{}", line.text());
+        assert!(check(&text, &[&keys]).is_ok(), "{name} {key_id:?}");
+    }
+}
+
+/// Only a ledger's own name has a limit.
+#[test]
+fn ignores_unknown_signatures_with_long_names() {
+    let keys = keys(1);
+    let text = sign(&keys);
+    for length in [255, 256, 5000] {
+        let line = format!(
+            "— {} {}\n",
+            "a".repeat(length),
+            Base64::encode_string(&[7; 76])
+        );
+        assert!(
+            check(&format!("{text}{line}"), &[&keys]).is_ok(),
+            "{length} bytes"
+        );
+    }
 }
 
 #[test]
@@ -412,6 +452,14 @@ fn refuses_what_is_not_a_checkpoint() {
         (format!("{good}{line}"), ParseError::RepeatedKey),
         (format!("{good}{empty_line}"), ParseError::SignatureLine),
         (good.replace('—', "-"), ParseError::SignatureLine),
+        (
+            good.replace(&format!("— {NAME}"), "— "),
+            ParseError::SignatureLine,
+        ),
+        (
+            good.replace(&format!("— {NAME}"), "— a+b"),
+            ParseError::SignatureLine,
+        ),
         (
             format!("{good}— {NAME} AAAAAAAB\n").replace("AAAB\n", "AAA*\n"),
             ParseError::SignatureLine,

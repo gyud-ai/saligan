@@ -10,9 +10,9 @@ The tests are in [`checkpoint/tests.rs`](../../crates/saligan/src/checkpoint/tes
 |---|---|
 | Base64 MUST be in its one standard form, and any other MUST be rejected | `refuses_what_is_not_a_checkpoint` |
 | A note MUST be UTF-8, and MUST NOT have control characters other than newlines | `refuses_what_is_not_a_checkpoint` |
-| A key's name MUST NOT be empty, or have spaces or plus signs | `checks_names` |
+| A key's name MUST NOT be empty, or have spaces or plus signs | `checks_names`, `refuses_what_is_not_a_checkpoint` |
 | A reader MUST accept at least 16 signatures, and SHOULD have a limit | `ignores_unknown_signatures_up_to_the_limit`. Our limit is 32 |
-| Signatures from unknown keys MUST be ignored, even if the name or the ID is known | `ignores_unknown_signatures_up_to_the_limit`, `refuses_any_wrong_signature_from_a_trusted_key` |
+| Signatures from unknown keys MUST be ignored, even if the name or the ID is known | `ignores_unknown_signatures_with_a_known_name_or_id`, `ignores_unknown_signatures_with_long_names` |
 | A signature from a known key MUST be checked, and a wrong one SHOULD reject the whole note | `refuses_any_wrong_signature_from_a_trusted_key` |
 | Without a valid signature from a known key, the note MUST be rejected | `refuses_a_checkpoint_without_both_signatures`. We ask for two |
 | The text MUST be ignored until a signature has been checked | `UncheckedCheckpoint` doesn't show it. An example that must not compile, in [`checkpoint.rs`](../../crates/saligan/src/checkpoint.rs) |
@@ -34,7 +34,7 @@ The tests are in [`checkpoint/tests.rs`](../../crates/saligan/src/checkpoint/tes
 
 | Rule | Test, or what is missing |
 |---|---|
-| A name has at most 255 bytes | `checks_names` |
+| A name has at most 255 bytes | `checks_names`. This is for a ledger's name. An unknown signature may have a longer one |
 | An ML-DSA-44 key signs the `CosignedSubtree` structure | `the_ml_dsa_44_key_signs_the_structure_in_the_specification`, and the comparison with Torchwood |
 | A later checkpoint MUST NOT be smaller than an earlier one | **Not covered,** for the same reason as above |
 | A name SHOULD look like an address without `https://` | **Not checked.** The design's form for a ledger's name does, but has no code yet |

@@ -112,7 +112,7 @@ impl SecretKeys {
             .try_sign(text.as_bytes())
             .map_err(|_| KeyError::Sign)?;
         let ed25519 = SignatureLine {
-            name: body.origin.clone(),
+            name: (&body.origin).into(),
             key_id: self.public.ed25519_id,
             signature: ed25519.as_ref().to_vec(),
         };
@@ -129,7 +129,7 @@ impl SecretKeys {
             Ok(_) | Err(_) => return Err(KeyError::Sign),
         }
         let ml_dsa_44 = SignatureLine {
-            name: body.origin,
+            name: (&body.origin).into(),
             key_id: self.public.ml_dsa_44_id,
             signature,
         };
@@ -324,7 +324,8 @@ mod tests {
             "\u{2014} example.com/foo Uw2QOkn8srV1yJGh2VYRlL1Tnagv1YEq6TfXppzi2ONncAlTgK7Ztg1ERYNZXsYjOBH3mFXmRKuwHjG1Yu72IneyaQM=",
         )
         .expect("the example is valid");
-        assert_eq!((line.name, line.key_id), (name, id));
+        assert!(line.name == name);
+        assert_eq!(line.key_id, id);
         let key = UnparsedPublicKey::new(&ED25519, key.as_slice());
         assert!(
             key.verify(b"This is an example message.\n", &line.signature)
