@@ -14,8 +14,8 @@ cd "$(dirname "$0")"
 [[ -f "$TLA2TOOLS_JAR" ]] || { echo "there is no file at $TLA2TOOLS_JAR" >&2; exit 1; }
 
 # One run: a name, what must happen, then changes to Register.cfg as NAME=value. What must happen is
-# "clean" for every promise, "designed" for every promise that the design keeps without the proposed
-# rules, or the one promise or case that must break.
+# "clean" for every promise, "designed" for every promise that holds without WaitClosed
+# and MarkFrozen, or the one promise or case that must break.
 one() {
   local name="$1" expect="$2" dir="$WORK/$1" change out kind=INVARIANT
   shift 2

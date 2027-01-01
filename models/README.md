@@ -44,12 +44,18 @@ LossShows and RecordedIsLast promise nothing while an old copy that nobody knows
 
 ### What it found
 
-**Two promises break under the design as it is written.** In the model, one more rule each keeps them. These two rules are proposals, and nobody has decided on them.
+**Two promises broke in the first version of the design.** In the model, one more rule each keeps them, and the proposed design now has both.
 
 | What goes wrong | The rule that helps |
 | --- | --- |
-| **A new ledger records the last line too early.** After a restore it asks the witnesses for the last line of the ledger before it. A round that was already signed can reach more witnesses later, and say more. The new ledger alone then shows too small a loss. Someone who compares it with all the rounds still sees the whole loss | `WaitClosed`: the last lines are recorded only once a round shows the earlier ledgers as closed |
+| **A new ledger records the last line too early.** After a restore it asks the witnesses for the last line of the ledger before it. A round that was already signed can reach more witnesses later, and say more. The new ledger alone then shows too small a loss. Someone who compares it with all the rounds still sees the whole loss | `WaitClosed`: the last lines are recorded only once a round that counts shows the earlier ledgers as closed |
 | **A ledger that failed looks like a quiet one.** Its line stays as it was, but a line can only say open, closed or not heard from | `MarkFrozen`: a fourth state says that the ledger failed the comparison |
+
+**A majority on that round is enough in the model.** More than half of the witnesses must hold the round that shows the earlier ledgers as closed, or a later one. A rule that asks for that round itself to be final is stricter, so it can't break these promises either. An earlier ledger that the round has no line for isn't waited for.
+
+- **Answers alone aren't enough.** If more than half of the witnesses answer, but no such round is needed, RecordedIsLast breaks.
+- **A round that was signed earlier can still show more,** and one witness may hold it. But it never comes to count, because the witnesses that answered a new register refuse it. Without `FenceOld`, it can. Someone who checks should therefore also compare rounds that aren't final.
+- **Either source works.** The new ledger may record the newest lines that the answering witnesses hold, or only what that round says. The searches allow both.
 
 **One rule turned out to be needed when a register is restored.** The proposed design has it now: a witness that answered the new register accepts nothing more from the old one (`FenceOld`). Without it, a late checkpoint of the old register can come to count after all, and say more about a ledger than the new register does. The public witness protocol has no such rule, and how a witness learns that two registers belong together isn't settled.
 
@@ -79,16 +85,16 @@ TLA2TOOLS_JAR=<path to tla2tools.jar> ./check.sh
 
 Checked with TLC 2.19 and Java 27 on an Apple silicon Mac, on 1 January 2027. In every search there were three witnesses, of which two must hold a checkpoint and two must answer.
 
-**Every state of each setup below was searched, and no promise broke.** All of them have the rules that this page proposes, except the last two.
+**Every state of each setup below was searched, and no promise broke.** All of them have `WaitClosed` and `MarkFrozen`, except the last two.
 
 | Setup | Databases | Size | Different states |
 | --- | --- | --- | --- |
-| One owner | Two | 4 entries, 3 ledger names, 2 rounds, 1 restore that may go unnoticed | 273,579 |
-| One owner | One | The same | 494,643 |
-| Two owners | Two | 3 entries, 2 ledger names, 2 rounds, 1 restore | 3,990,340 |
-| Two owners | One | 3 entries, 3 ledger names, 1 round, 1 restore | 642,000 |
-| One owner, two restores | Two | 3 entries, 3 ledger names, 2 rounds | 7,979,859 |
-| One owner, two restores | One | 3 entries, 3 ledger names, 1 round | 1,611,429 |
+| One owner | Two | 4 entries, 3 ledger names, 2 rounds, 1 restore that may go unnoticed | 272,929 |
+| One owner | One | The same | 491,439 |
+| Two owners | Two | 3 entries, 2 ledger names, 2 rounds, 1 restore | 3,990,226 |
+| Two owners | One | 3 entries, 3 ledger names, 1 round, 1 restore | 641,792 |
+| One owner, two restores | Two | 3 entries, 3 ledger names, 2 rounds | 7,952,681 |
+| One owner, two restores | One | 3 entries, 3 ledger names, 1 round | 1,609,785 |
 | One owner, two restores | One | 2 entries, 3 ledger names, 2 rounds | 17,234,381 |
 | One owner, without `WaitClosed` and `MarkFrozen` | Two | As in the first line | 296,517 |
 | One owner, without `WaitClosed` and `MarkFrozen` | One | As in the first line | 604,331 |
@@ -97,6 +103,6 @@ The last two searched only the promises that hold without those rules: all but R
 
 **Each rule was switched off,** and a promise broke each time. That shows that the model can fail. [runs.txt](runs.txt) says which promise belongs to which rule.
 
-**Each of the 11 cases that matter was reached,** such as a restore in the middle of a round, a register that forgot a ledger that is still in use, and a ledger that grew back to the same size with other entries.
+**Each of the 12 cases that matter was reached,** such as a restore in the middle of a round, a register that forgot a ledger that is still in use, and a ledger that grew back to the same size with other entries.
 
 **Larger sizes aren't shown to be safe.** A search with two restores in one database, 3 entries and 2 rounds was too large to finish, and was stopped. Two owners were searched with one restore only. Nothing was searched with more than three witnesses.

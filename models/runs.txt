@@ -31,7 +31,7 @@ no-FenceOld LinesOnlyGrow Owners={o1} Shared=TRUE MaxSilent=0 MaxEntries=3 Fence
 no-FenceOld-recorded RecordedIsLast Owners={o1} Shared=TRUE MaxSilent=0 FenceOld=FALSE
 ask-one SignsWhatFits Owners={o1} Ask=1
 
-# Each proposed rule switched off
+# Each rule that was added because of this model switched off
 no-MarkFrozen OpenIsChecked Owners={o1} MarkFrozen=FALSE
 no-WaitClosed RecordedIsLast Owners={o1} MaxSilent=0 WaitClosed=FALSE
 
@@ -51,3 +51,4 @@ case-recorded CaseRecorded Owners={o1} MaxSilent=0
 case-back-in-rounds CaseBackInRounds Owners={o1} MaxSilent=0
 case-unknown-copy CaseUnknownCopy Owners={o1}
 case-owner-forgotten CaseOwnerForgotten Owners={o1}
+case-left-over CaseLeftOver Owners={o1} Shared=TRUE MaxSilent=0

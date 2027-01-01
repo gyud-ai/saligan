@@ -52,9 +52,10 @@ CONSTANTS
     SaveAlone,      \* saving doesn't need the register
     CheckOutside,   \* the server compares with the witnesses before it signs
     FenceOld,       \* a witness that answered a new register accepts nothing more from earlier ones
-    \* Rules that this model proposes. The design doesn't have them yet:
+    \* Rules that were added because of this model:
     MarkFrozen,     \* a line that failed the comparison says so; off: it looks like a quiet ledger's
-    WaitClosed      \* the last lines are recorded only once a round shows the earlier ledgers as closed
+    WaitClosed      \* the last lines are recorded only once a round that counts shows the earlier
+                    \* ledgers as closed
 
 VARIABLES
     db,       \* the ledgers' database: [chain: each owner's ledgers, pend: names not opened yet, live: owners with an open ledger]
@@ -191,23 +192,27 @@ Save(o) ==
     /\ Takes(o) /\ Add(o, [k |-> "change", id |-> nextId])
     /\ UNCHANGED <<list, made, registerVars, witnessVars, restoreVars>>
 
-\* Enough witnesses answered. An entry records the last line of each earlier ledger of the family.
-Confirm(o, A) ==
+\* An entry records the last line of each earlier ledger of the family, once enough witnesses answered.
+\* With WaitClosed it also waits for a round that counts, lists the new ledger, and lists every earlier
+\* one that it has as closed. The server learns from the witnesses' signatures that a round counts. It
+\* may then record the newest lines that the answering witnesses hold, or only what that round says.
+Settles(c, now) ==
+    LET lines == LastLines(c) IN
+    /\ \E x \in lines : x.name = now.name
+    /\ \A x \in lines : x.name \in Earlier(now) => x.st = "closed"
+Confirm(o, lines) ==
     /\ ~closedL /\ o \in db.live /\ ~IsConfirmed(Current(o))
-    /\ LET now == Current(o)
-           told == Told(A)
-           all == Usable(A)
-           newest == CHOOSE c \in all : \A d \in all : Newer(c, d)
-           lines == LastLines(newest)
-       IN /\ WaitClosed =>
-                /\ all # {}
-                /\ \E x \in lines : x.name = now.name
-                /\ \A x \in lines : x.name \in Earlier(now) => x.st = "closed"
-          /\ Add(o, [k |-> "confirm", id |-> nextId,
-                 last |-> IF CopyLast THEN {[name |-> x.name, ids |-> x.ids] :
-                                              x \in {y \in told : y.name.family = now.name.family /\ y.name # now.name}}
-                          ELSE {}])
+    /\ LET now == Current(o) IN
+       Add(o, [k |-> "confirm", id |-> nextId,
+               last |-> IF CopyLast THEN {[name |-> x.name, ids |-> x.ids] :
+                                            x \in {y \in lines : y.name.family = now.name.family /\ y.name # now.name}}
+                        ELSE {}])
     /\ UNCHANGED <<list, made, registerVars, witnessVars, restoreVars>>
+ConfirmAny(o) ==
+    /\ o \in db.live
+    /\ \/ \E A \in Quorums : Confirm(o, Told(A))
+       \/ WaitClosed /\ \E c \in Counted : Settles(c, Current(o)) /\ Confirm(o, LastLines(c))
+    /\ WaitClosed => \E c \in Counted : Settles(c, Current(o))
 
 -----------------------------------------------------------------------------
 \* Rounds.
@@ -332,7 +337,7 @@ NewNumber(part) ==
     /\ UNCHANGED <<list, made, nextId, signed, rounds, witnessVars, copyL, copyR, copies, back, silents>>
 
 Next ==
-    \/ \E o \in Owners : WriteName(o) \/ Open(o) \/ Save(o) \/ \E A \in Quorums : Confirm(o, A)
+    \/ \E o \in Owners : WriteName(o) \/ Open(o) \/ Save(o) \/ ConfirmAny(o)
     \/ \E n \in Unnumbered : Number(n)
     \/ Read \/ EndRound \/ Stop
     \/ \E A \in Quorums : Sign(A) \/ Recover(A)
@@ -425,6 +430,10 @@ CaseBackInRounds == ~\E o \in db.live : ConfirmOf(Current(o)) # {} /\ \E c \in C
 \* Limits. An old copy that nobody knows of took changes, and no round has compared it yet.
 CaseUnknownCopy == ~(silentL /\ frozen = {} /\ \E o \in db.live : \E c \in Counted : \E x \in LastLines(c) :
     x.name = Current(o).name /\ Len(x.ids) <= Len(Current(o).entries) /\ ~Prefix(x.ids, Ids(Current(o))))
+\* One witness holds a round of an older register that shows more than the new ledger recorded. The round
+\* doesn't count. RecordedIsLast says that it never will.
+CaseLeftOver == ~\E o \in db.live : \E e \in ConfirmOf(Current(o)) : \E w \in Witnesses : \E c \in held[w] :
+    \E x \in LastLines(c) : \E y \in e.last : y.name = x.name /\ Len(y.ids) < Len(x.ids) /\ Prefix(y.ids, x.ids)
 \* The restored database doesn't know an owner who had a ledger. That owner's next ledger has a new
 \* family, so nothing in it mentions the lost one. Only the register's line does.
 CaseOwnerForgotten == ~\E o \in db.live : ~silentL /\ \E c \in Counted : \E x \in LastLines(c) :
