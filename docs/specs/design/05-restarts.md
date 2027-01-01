@@ -33,7 +33,11 @@ Under a new history number, a server opens the ledger of every owner it has befo
 
 The new ledger takes changes at once, but its entries aren't covered by a signed summary yet. First it waits, and then a confirmation entry records how far each earlier ledger of the family got. Until then the ledger is **not yet confirmed**, and the checking tool says so.
 
-**What it waits for.** We propose that it waits for a [final round](02-names-and-checkpoints.md#witnesses) that lists every earlier ledger of the family as closed. More than half of the witnesses have then signed that state, so neither the server nor one witness decides it alone. The confirmation records, for each earlier ledger, the newest state that any answering witness holds.
+**What it waits for.** We propose that it waits for a [final round](02-names-and-checkpoints.md#witnesses) that lists every earlier ledger of the family as closed. A ledger that lost entries in the restore counts as closed too, and its line keeps the old size and hash. More than half of the witnesses have then signed that state, so neither the server nor one witness decides it alone. The confirmation records, for each earlier ledger, the newest state that any answering witness holds.
+
+**Names that the round doesn't list.** A name on the outside list may belong to a ledger that never opened, so it may have no line in the register. The new ledger doesn't wait for it. The confirmation records the name and says that the round had no line for it. The checking tool then shows it as ["not checked"](06-checking-tool.md#the-checks).
+
+**The register** can't wait for a round, because it makes the rounds itself. It is confirmed in [another way](#if-the-register-is-restored).
 
 **Why it waits.** Say a ledger had 1,000 entries, and the backup has 900. A checkpoint that covers all 1,000 may still be on its way to the witnesses. If the new ledger asked too early, they might say 950, and it would record a loss of 50 entries and not 100. A small model of the register found this.
 
@@ -97,6 +101,8 @@ The register is a ledger, so it closes and starts again by the same rules. Its c
 3. Otherwise, or if two rounds contradict each other, it takes nothing and asks a person. One stolen key is enough to make such a round, and going back to an older one without a word could hide a loss.
 
 A witness that has answered signs nothing more for the old register, so that a round that was left out can't become final later. What was taken back is final once a round of the new register is.
+
+The new register then saves its own confirmation entry, which says what it took back. Until then it holds no round and signs nothing. It doesn't have to wait for anything more, because the witnesses that answered no longer sign for the old one.
 
 **Why not only final rounds?** The server can't always tell which those are. With three witnesses, say 1 and 2 hold the last round, so it is final. If 1 and 3 answer, the server sees it at only one. It would drop it, and forget every ledger that it was the first to list.
 

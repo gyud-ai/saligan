@@ -9,7 +9,7 @@ Saligan is meant to be a small Rust library that lets a host application keep an
 1. A host application saves a change in its own database. In the same transaction, Saligan adds an **entry**: a number and a sealed fingerprint of what happened.
 2. At regular times by the clock, such as once an hour, a small extra ledger, called the **register**, writes down how many entries every ledger has, and its hash. This is a **round**.
 3. The server signs a short summary of the register, called a **checkpoint**. **Witnesses**, who should be independent of the operator, check that nothing earlier in the register changed, sign it too, and keep a copy.
-4. Regularly, such as once a day, or whenever someone wants to know, anyone with an export, the witnesses' copies and a list of keys to trust, which must come from somewhere else, can run the **checking tool**, offline, to see whether the records still match.
+4. Regularly, such as once a day, or whenever someone wants to know, anyone with an export, the witnesses' copies and a list of keys to trust, which must come from somewhere else, can run the **checking tool**, offline, to see whether the records still match. A daily check can be [a short one](06-checking-tool.md#routine-checks) that doesn't read old entries again, so a full one is needed now and then.
 
 ```mermaid
 flowchart LR

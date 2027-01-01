@@ -90,7 +90,7 @@ What needs a final round:
 
 - a ledger adopts new signing rules only once a final round covers them, and the time limit for that starts there ([04](04-signing.md#one-policy-for-all-ledgers));
 - an owner's receipt comes from a final round ([03](03-openings-and-register.md#the-register));
-- the server's old keys are destroyed only after a final checkpoint with all four signatures.
+- the server's old keys are destroyed only after a final checkpoint with all four signatures, and once more than half of the witnesses say that they [use the new ones](#changing-the-servers-keys).
 
 A round that isn't final is still evidence. If a witness holds one that contradicts the ledger, or covers more than it, that is never ignored. So a restored register doesn't limit itself to final rounds ([05](05-restarts.md#if-the-register-is-restored)).
 
@@ -147,13 +147,13 @@ It hides what is sent, and it changes no fingerprint, checkpoint or other format
 
 1. An entry names the new pair of public keys.
 2. Every checkpoint that covers that entry is signed with both pairs, for as long as the old pair exists.
-3. The old pair is destroyed once a checkpoint with all four signatures is final, because more than half of the witnesses have then moved to the new pair. After that, checkpoints are signed with the new pair only.
+3. The old pair is destroyed once a checkpoint with all four signatures is final and more than half of the witnesses have said that they moved to the new pair. The first alone isn't enough, because a witness can sign such a checkpoint with the old key, without having seen the entry. How a witness says that it moved isn't settled. After that, checkpoints are signed with the new pair only.
 
 Signatures count as a pair: the checking tool needs both signatures of one pair that it trusts, and never one from each pair. It ignores a pair that it doesn't know. One whole pair is enough, because checkpoints from before and after the change carry only one. But if any signature from a pair that it knows is wrong, it refuses the checkpoint.
 
 A Saligan witness moves when it accepts a checkpoint that covers that entry and has all four signatures. One valid signature is enough to sign a checkpoint, but not to change the keys. A witness that only follows the standard can't read the entry, so whoever runs it changes the keys by hand.
 
-**A witness that was away during the change** catches up by the same rule. It can't check a checkpoint that has only the new pair, so the server first sends it one that it saved during the change, with all four signatures. With it go the entry that names the new pair, and the proofs that the checkpoint contains that entry and extends the last one this witness accepted. The witness checks all of it, moves to the new pair, and then takes the newest checkpoint. If it missed several changes, it goes through them one at a time, in order. So the server keeps the first final checkpoint with all four signatures from every change.
+**A witness that was away during the change** catches up by the same rule. It can't check a checkpoint that has only the new pair, so the server first sends it one that it saved during the change, with all four signatures. With it go the entry that names the new pair, and the proofs that the checkpoint contains that entry and extends the last one this witness accepted. The witness checks all of it, moves to the new pair, and then takes the newest checkpoint. If it already signed a later checkpoint with the old key but never got the entry, the server sends the entry with a proof for that checkpoint instead, and any of the four signatures that the witness doesn't have. If it missed several changes, it goes through them one at a time, in order. So the server keeps the first final checkpoint with all four signatures from every change.
 
 **If the old pair was stolen first,** this isn't enough, because the thief can sign too. A person then gives each witness the new pair by another way, and every ledger starts again. No model covers that new start.
 

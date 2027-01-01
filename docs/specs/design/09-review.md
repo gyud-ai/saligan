@@ -43,7 +43,7 @@ Everything else in these files is a proposal, including the details of those dec
 20. Where to keep the record of whose ledger is whose, so that a restore can't lose it and whoever runs the outside list doesn't learn it.
 21. Whether each round should carry the witnesses' signatures that made an earlier round final. An auditor could then see in the register itself which rounds were final, and a restored server could tell for each round whose signatures a later round already holds. It still couldn't tell for the newest ones. With three ML-DSA-44 signatures and hourly rounds, that adds about 64 MB a year. It would change what a round holds, so it has to be settled before the formats are frozen. We have no model of it.
 22. Whether a restored register may take back a round that isn't final, as we propose, and what a person does when that round has only one of the server's two signatures.
-23. How the register's contents reach the witnesses, and how a witness says that it doesn't have them.
+23. How the register's contents reach the witnesses, and how a witness says that it doesn't have them, or that it moved to the server's new keys.
 24. How often to run the checking tool, and how often in full. We suggest a short check once a day. Also what the tool saves between checks, and how an operator gives out only what is new.
 25. What follows after a round marks a ledger as failed: whether it always has to start again, and what happens after a false alarm.
 26. How a ledger that isn't confirmed yet appears in a round, and what a single ledger without a register waits for before it records what was lost.
