@@ -31,7 +31,7 @@ Under a new history number, a server opens the ledger of every owner it has befo
 
 ## Confirmed later
 
-The new ledger takes changes at once. It isn't included in a signed summary until *Ask* witnesses have answered. Then a confirmation entry records, for every earlier ledger of the family, the last state in a [final round](02-names-and-checkpoints.md#witnesses). If any of them holds a newer state, the entry records that too, as not shown to be final. Until then the ledger is **not yet confirmed**, and the checking tool says so.
+The new ledger takes changes at once. It isn't included in a signed summary until *Ask* witnesses have answered. Then a confirmation entry records, for every earlier ledger of the family, the newest state that any of them holds. Until then the ledger is **not yet confirmed**, and the checking tool says so.
 
 If witnesses hold a ledger that neither the database nor the list knows, the list has failed. The server signs nothing and alerts a person.
 
@@ -82,14 +82,22 @@ We have no model of the marks yet, and need one before building them.
 
 ## If the register is restored
 
-The register is a ledger, so it closes and starts again by the same rules. Its contents come back from the witnesses' copies, but only up to the last [final round](02-names-and-checkpoints.md#witnesses). A newer round that the server can't show to be final isn't taken back, because a witness signs on one valid signature, and that round could be false.
+The register is a ledger, so it closes and starts again by the same rules. Its contents come back from the witnesses' copies. **We propose that it takes the newest round that any answering witness holds, final or not:**
 
-**The server can't always tell.** Say three of four witnesses signed the last round. One of them is away, and another lies and says that it has nothing. The server then sees one signature on a round that really was final. So it never treats a newer round as if it didn't exist. The confirmation entry names it, and the tool can show that it was final once the missing witness is back.
+1. *Ask* witnesses answer, and each says what it holds.
+2. The server takes the newest round that any of them holds, if it has both of the server's signatures. So a Saligan witness keeps every signature line that it was given, not only the one that it checked.
+3. If that round has only one of the two, or if two rounds contradict each other, the server takes nothing and alerts a person. It may be a false round made with one stolen key. Going back to an older round without a word could hide a loss.
+4. A witness that has answered the new register signs nothing more for the old one. Otherwise a round that was left out could still become final later.
+5. What was taken back counts as final only once a round of the new register is [final](02-names-and-checkpoints.md#witnesses).
+
+**Why it isn't limited to final rounds.** The server can't always tell which those are. With three witnesses of which two must sign, say witnesses 1 and 2 hold the last round, so it is final. If only 1 and 3 answer, the server sees it at one witness. A server that took only what it could show to be final would drop it, and forget every ledger that it was the first to list.
+
+A small, unfinished model found this case. It doesn't cover the two kinds of signature, so steps 2 and 3 aren't modeled. How a witness learns that the old register is closed, and how a standard witness would do it, isn't settled.
 
 What the register recorded after the round that it took back may be lost:
 
 - **Newly registered ledgers.** Their names are on the outside list, so they are found there and registered again. That needs the owner, and the list doesn't say who it is. If the database has lost that too, the server doesn't guess. It alerts a person, who finds the owner in records that the restore didn't touch. Until then the ledger stays unregistered. How to keep such records without showing owners to whoever runs the list is open.
-- **A new version of the signing policy.** No ledger follows it yet, because a ledger may adopt a version only once a final round covers it. It has to be recorded again, with its approvals. If the round was final but the server couldn't show it, a ledger may already follow the version. The register then takes it from that ledger's copy.
+- **A new version of the signing policy.** No ledger follows it yet, because a ledger may adopt a version only once a final round covers it. It has to be recorded again, with its approvals.
 
 Owners need new receipts, because a number in the old register means nothing in the new one.
 

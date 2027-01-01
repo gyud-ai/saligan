@@ -42,6 +42,7 @@ Everything else in these files is a proposal, including the details of those dec
 19. Whether to use marks to find copied servers, how often to make them, and how a host application that often has no connection can start.
 20. Where to keep the record of whose ledger is whose, so that a restore can't lose it and whoever runs the outside list doesn't learn it.
 21. Whether each round should carry the witnesses' signatures that made an earlier round final. An auditor could then see in the register itself which rounds were final, and a restored server could tell for all but the newest. With three ML-DSA-44 signatures and hourly rounds, that adds about 64 MB a year. It would change what a round holds, so it has to be settled before the formats are frozen. We have no model of it.
+22. Whether a restored register may take back a round that isn't final, as we propose, and what a person does when that round has only one of the server's two signatures.
 
 ## Hard to change later
 

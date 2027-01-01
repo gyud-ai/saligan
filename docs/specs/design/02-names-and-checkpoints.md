@@ -84,12 +84,11 @@ With a register, witnesses watch the register and not every ledger. There are tw
 
 What needs a final round:
 
-- a restored register takes back only what a final round covers ([05](05-restarts.md#if-the-register-is-restored));
 - a ledger adopts new signing rules only once a final round covers them, and the time limit for that starts there ([04](04-signing.md#one-policy-for-all-ledgers));
 - an owner's receipt comes from a final round ([03](03-openings-and-register.md#the-register));
 - the server's old keys are destroyed only after a final checkpoint with all four signatures.
 
-A round that isn't final is still evidence. If a witness holds one that contradicts the ledger, or covers more than it, that is never ignored.
+A round that isn't final is still evidence. If a witness holds one that contradicts the ledger, or covers more than it, that is never ignored. So a restored register doesn't limit itself to final rounds ([05](05-restarts.md#if-the-register-is-restored)).
 
 What being final doesn't show:
 

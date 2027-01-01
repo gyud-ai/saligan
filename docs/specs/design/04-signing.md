@@ -91,7 +91,7 @@ The register holds the official policy. Every ledger holds a full copy, so an au
 
 **If the register restarts,** its round numbers start again:
 
-- Before it opens, it takes the newest approved policy from a final round or from the ledgers' copies, and repeats it in its opening. A ledger has a copy only of a version that a final round covered.
+- Before it opens, it takes the newest approved policy from [the round that it takes back](05-restarts.md#if-the-register-is-restored) or from the ledgers' copies, and repeats it in its opening.
 - If it can reach neither, we propose that it opens with the newest one it has, shows as "not yet confirmed", and issues no new version until enough witnesses have answered.
 - The limit starts again from its first final round. Events that were already late stay late. Repeated restarts could keep putting the limit off, so the tool should show how many there were since the policy was approved.
 - Two different policies with one version number are a failure.
