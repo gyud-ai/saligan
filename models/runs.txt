@@ -1,0 +1,55 @@
+# The runs of check.sh: a name, what must happen, and changes to Register.cfg.
+
+# Every state
+all-one-owner-two-databases clean Owners={o1}
+all-one-owner-one-database clean Owners={o1} Shared=TRUE
+all-two-owners-two-databases clean MaxSilent=0 MaxEntries=3 MaxNames=2
+all-two-owners-one-database clean Shared=TRUE MaxSilent=0 MaxEntries=3 MaxRounds=1
+all-two-restores-two-databases clean Owners={o1} MaxSilent=0 MaxEntries=3 MaxBack=2 MaxCopies=2
+all-two-restores-one-database-short clean Owners={o1} Shared=TRUE MaxSilent=0 MaxEntries=3 MaxRounds=1 MaxBack=2 MaxCopies=2
+all-two-restores-one-database clean Owners={o1} Shared=TRUE MaxSilent=0 MaxEntries=2 MaxBack=2 MaxCopies=2
+all-as-designed-two-databases designed Owners={o1} MarkFrozen=FALSE WaitClosed=FALSE
+all-as-designed-one-database designed Owners={o1} Shared=TRUE MarkFrozen=FALSE WaitClosed=FALSE
+
+# Each rule of the design switched off
+no-WriteFirst NoneMissing Owners={o1} WriteFirst=FALSE
+no-RegisterFirst NewHasNumber Owners={o1} RegisterFirst=FALSE
+no-LateAllowed OwnersGoOn Owners={o1} LateAllowed=FALSE
+no-RegisterAll RoundsListAll Owners={o1} RegisterAll=FALSE
+no-FullName NumbersStay MaxSilent=0 MaxEntries=0 MaxNames=2 FullName=FALSE
+no-ListAll NumbersStay Owners={o1} ListAll=FALSE
+no-CompareLine LinesOnlyGrow Owners={o1} CompareLine=FALSE
+no-LineHash LinesOnlyGrow Owners={o1} LineHash=FALSE
+no-ReachHash LossShows Owners={o1} ReachHash=FALSE
+no-FreezeOne OneBadOnly Owners={o1} FreezeOne=FALSE
+no-RecoverFirst LinesOnlyGrow Owners={o1} RecoverFirst=FALSE
+no-CopyLast RecordedIsLast Owners={o1} CopyLast=FALSE
+no-ContentsCount LastLineKnown Owners={o1} Keepers={w1} ContentsCount=FALSE
+no-SaveAlone SavingNeverWaits Owners={o1} SaveAlone=FALSE
+no-CheckOutside SignsWhatFits Owners={o1} CheckOutside=FALSE
+no-FenceOld LinesOnlyGrow Owners={o1} Shared=TRUE MaxSilent=0 MaxEntries=3 FenceOld=FALSE
+no-FenceOld-recorded RecordedIsLast Owners={o1} Shared=TRUE MaxSilent=0 FenceOld=FALSE
+ask-one SignsWhatFits Owners={o1} Ask=1
+
+# Each rule that was added because of this model switched off
+no-MarkFrozen OpenIsChecked Owners={o1} MarkFrozen=FALSE
+no-WaitClosed RecordedIsLast Owners={o1} MaxSilent=0 WaitClosed=FALSE
+no-ListsNew RecordedIsLast Shared=TRUE MaxSilent=0 MaxEntries=3 ListsNew=FALSE
+
+# A restart that uses only final rounds
+use-shown LinesOnlyGrow Owners={o1} Shared=TRUE MaxSilent=0 MaxEntries=3 Use=\"shown\"
+use-final LinesOnlyGrow Owners={o1} Shared=TRUE MaxSilent=0 MaxEntries=3 Use=\"final\"
+
+# Each case is reached
+case-never-opened CaseNeverOpened Owners={o1}
+case-restored-in-round CaseRestoredInRound Owners={o1}
+case-forgotten CaseForgotten Owners={o1}
+case-grew-back CaseGrewBack Owners={o1}
+case-alarm CaseAlarm Owners={o1}
+case-new-register-counts CaseNewRegisterCounts Owners={o1} MaxSilent=0 MaxEntries=2
+case-went-on-alone CaseWentOnAlone Owners={o1} MaxSilent=0 MaxEntries=2 MaxBack=2
+case-recorded CaseRecorded Owners={o1} MaxSilent=0
+case-back-in-rounds CaseBackInRounds Owners={o1} MaxSilent=0
+case-unknown-copy CaseUnknownCopy Owners={o1}
+case-owner-forgotten CaseOwnerForgotten Owners={o1}
+case-left-over CaseLeftOver Owners={o1} Shared=TRUE MaxSilent=0

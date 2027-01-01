@@ -2,7 +2,7 @@
 
 A restored backup, or a second server that takes over without the last changes, loses entries. If the same ledger went on, new entries would take the lost numbers, and witnesses would refuse it. **So the ledger is closed and a new one starts. The gap stays visible, and work goes on.**
 
-This part was modeled in TLA+ for small cases, without a register. How it works with a register isn't modeled.
+This part was modeled in TLA+ for small cases. One [model](../../../models/README.md) covers it with a register, when nobody lies. It says what it leaves out.
 
 ## What the host application must provide
 
@@ -33,17 +33,17 @@ Under a new history number, a server opens the ledger of every owner it has befo
 
 The new ledger takes changes at once, but its entries aren't covered by a signed summary yet. First it waits, and then a confirmation entry records how far each earlier ledger of the family got. Until then the ledger is **not yet confirmed**, and the checking tool says so.
 
-**What it waits for.** We propose that it waits for a [final round](02-names-and-checkpoints.md#witnesses) that lists every earlier ledger of the family as closed. A ledger that lost entries in the restore counts as closed too, and its line keeps the old size and hash. More than half of the witnesses have then signed that state, so neither the server nor one witness decides it alone. The confirmation records, for each earlier ledger, the newest state that any answering witness holds.
+**What it waits for.** We propose that it waits for a [final round](02-names-and-checkpoints.md#witnesses) that lists the new ledger, and every earlier ledger of the family as closed. Without the new ledger in it, an old round from before the family's first ledger could pass, because it lists none of them. A ledger that lost entries in the restore counts as closed too, and its line keeps the old size and hash. More than half of the witnesses have then signed that state, so neither the server nor one witness decides it alone. The confirmation records, for each earlier ledger, the newest state that any answering witness holds.
 
 **Names that the round doesn't list.** A name on the outside list may belong to a ledger that never opened, so it may have no line in the register. The new ledger doesn't wait for it. The confirmation records the name and says that the round had no line for it. The checking tool then shows it as ["not checked"](06-checking-tool.md#the-checks).
 
 **The register** can't wait for a round, because it makes the rounds itself. It is confirmed in [another way](#if-the-register-is-restored).
 
-**Why it waits.** Say a ledger had 1,000 entries, and the backup has 900. A checkpoint that covers all 1,000 may still be on its way to the witnesses. If the new ledger asked too early, they might say 950, and it would record a loss of 50 entries and not 100. A small model of the register found this.
+**Why it waits.** Say a ledger had 1,000 entries, and the backup has 900. A checkpoint that covers all 1,000 may still be on its way to the witnesses. If the new ledger asked too early, they might say 950, and it would record a loss of 50 entries and not 100. The [model of the register](../../../models/README.md) found this.
 
 **What it costs.** The ledger stays unconfirmed for at least one round, and longer if witnesses are away. Its entries have less protection from outside until then.
 
-The model waits for a round that lists the earlier ledgers as closed, but doesn't require that round to be final. So the rule as written here isn't modeled yet. Two parts aren't settled: how a ledger that isn't confirmed appears in a round, and what a single ledger without a register waits for.
+**What the model shows.** With this rule, what the confirmation records is never less than what a final round says, at the small sizes that were searched. The round may be one that became final itself, or one that a later final checkpoint covers. Two parts aren't settled: how a ledger that isn't confirmed appears in a round, and what a single ledger without a register waits for.
 
 If witnesses hold a ledger that neither the database nor the list knows, the list has failed. The server signs nothing and alerts a person.
 
@@ -106,7 +106,7 @@ The new register then saves its own confirmation entry, which says what it took 
 
 **Why not only final rounds?** The server can't always tell which those are. With three witnesses, say 1 and 2 hold the last round, so it is final. If 1 and 3 answer, the server sees it at only one. It would drop it, and forget every ledger that it was the first to list.
 
-A small, unfinished model found this case. It doesn't cover the server's two signatures. How a witness learns that the old register is closed, and how a standard witness would do it, isn't settled.
+The [model of the register](../../../models/README.md) found this case. It doesn't cover the server's two signatures. How a witness learns that the old register is closed, and how a standard witness would do it, isn't settled.
 
 What the register recorded after the round that it took back may be lost:
 
