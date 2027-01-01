@@ -84,9 +84,12 @@ The register holds the official policy. Every ledger holds a full copy, so an au
 3. Each ledger adds an entry with a full copy. The new rules apply from its next entry.
 
 - **Who may change it.** Each version lists the approvers' keys and how many must sign. We suggest two of three. Then a dishonest server can't loosen the rules by itself. Approvers' keys should belong to a role and not a person, because they are never deleted.
-- **How late a ledger may be.** We suggest two more final rounds after the first one that covers the version. The last of the three lists the ledger's size. Any entry beyond that size that still follows looser, older rules is late.
-  - A round counts here only if it became final before any witness signed a later one, by the times in the witnesses' signatures. So a ledger isn't late because witnesses couldn't be reached, or because one signed an old round late.
-  - If the witnesses' clocks are too close to tell, or the last round marks the ledger as "not heard from", the tool says "not checked".
+- **How late a ledger may be.** We suggest about two more final rounds after the first one that covers the version. Entries saved after that under looser, older rules are late. Exactly how to count is [still open](09-review.md#open), and needs a model first. Whatever we choose has to meet these conditions:
+  - A ledger isn't late because witnesses couldn't be reached, or because one signed an old round late.
+  - An entry isn't late if it was saved before the ledger could have adopted the version.
+  - The server can't keep the count from finishing while rounds go on becoming final.
+  - The result doesn't depend on comparing different witnesses' clocks, unless we can say how far apart they may be.
+  - Where the evidence doesn't settle it, the tool says "not checked".
 - **How an operator could delay new rules.** While witnesses are kept away, no round is final, and the old rules go on. The tool can't tell this from an honest failure. So it shows how many rounds passed before the version was covered by a final one, and the witnesses' own times on the final rounds before and after. An operator could also never record a version that was approved. Only the approvers can notice that, so they should ask for a receipt from a final round that covers it.
 - **One ledger may be stricter, never looser.** It can turn signing on by itself only if the shared policy allows at least one type of signature. Otherwise nobody could sign, and every such event would be refused.
 - **Without a register,** each ledger still has its copy. But a ledger that was left behind shows only when someone compares ledgers.
