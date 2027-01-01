@@ -171,7 +171,7 @@ A Saligan witness moves when it accepts a checkpoint that covers that entry and 
 
 In the [model](../../../models/README.md) of key changes, a promise breaks if the server keeps only one of the two.
 
-The last one may not be final yet. If a witness signed it much later, it could become final long after it was made, and [the count for new signing rules](04-signing.md#when-a-ledger-is-late) doesn't allow for that. So the server sends that one through the [`contents` call](11-witness-calls.md#handing-over-contents). The witness checks it by the same rules and moves to the new pair, but doesn't sign it. No model has key changes and this count together.
+The last one may not be final yet. If a witness signed it much later, it could become final long after it was made, and [the count for new signing rules](04-signing.md#when-a-ledger-is-late) doesn't allow for that. So the server sends that one through the [`contents` call](11-witness-calls.md#handing-over-contents). The witness checks it by the same rules and moves to the new pair, but doesn't sign it. It does count as accepted, so the next checkpoint has to extend it. No model has key changes and this count together.
 
 **If the old pair was stolen first,** this isn't enough, because the thief can sign too. A person then gives each witness the new pair by another way, and every ledger starts again. No model covers that new start.
 

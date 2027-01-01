@@ -32,7 +32,11 @@ The witness signs in both cases, as C2SP asks. Its state shows that the contents
 
 Contents may be sent again at any time. What is already kept stays, and a difference is refused.
 
-The same call can bring a witness a checkpoint from a [change of keys](02-names-and-checkpoints.md#changing-the-servers-keys) that it missed, with all four signatures, the entry and the proofs. The witness then moves to the new pair without signing that checkpoint. It saves it apart from the ones it signed.
+The same call can bring a witness a checkpoint from a [change of keys](02-names-and-checkpoints.md#changing-the-servers-keys) that it missed, with all four signatures, the entry and the proofs. The witness then moves to the new pair without signing that checkpoint. While the register isn't [closed](#closing-an-old-register), **the checkpoint still counts as accepted:**
+
+- The witness saves it as its newest one, and the size in its [state](#the-state) moves to it.
+- Whatever comes next, including a checkpoint from a later change of keys, has to extend it. C2SP's request needs nothing extra for that, because its old size is this one.
+- To the server it looks as if the witness had signed and the answer was lost, which C2SP allows for. The server doesn't ask for that signature again.
 
 **A server that never sends the contents can still get signatures.** So the checking tool compares each witness's copy with the newest checkpoint that this witness signed, and names the witnesses whose contents don't reach that far.
 

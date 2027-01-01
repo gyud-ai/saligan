@@ -172,6 +172,7 @@ What a ledger saves after it was read for that round, under looser, older rules,
 The count needs these rules:
 
 - **The server asks for signatures on its newest round only.**
+- **It never assumes that a witness accepted a request.** A request names the witness's last checkpoint, and the server uses only one that the witness has reported. Otherwise several rounds could become final while the answers are held up.
 - **After a restore, the count goes on.** The new register holds [no second round before it knows that its first is final](05-restarts.md#if-the-register-is-restored). Its first round counts, but is never the deadline. If the count ends there, the next final round is the deadline.
 - **With four or six witnesses, where [one may lie](02-names-and-checkpoints.md#witnesses), a round counts only with one signature more than a majority.** Such a witness can sign, not tell the server, and show the signature to the auditor later. With four witnesses, all four must have signed. If there are enough final rounds but too few with that signature, the tool says "not checked" and not "late". If one of the four is away for long, the count doesn't go on. With three or five witnesses, none may lie, so a majority is enough.
 

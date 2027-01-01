@@ -56,7 +56,7 @@ These questions were open. Each now has an answer in the design, **but none is d
 | How does an unconfirmed ledger appear in a round? | With a state of its own and its old size | [03](03-openings-and-register.md#the-registers-own-events) |
 | What does a single ledger without a register wait for? | For more than half of the witnesses to answer, like a register | [05](05-restarts.md#confirmed-later) |
 | What does the server keep from a change of keys? | Two checkpoints with all four signatures: the first final one, and the last one | [02](02-names-and-checkpoints.md#changing-the-servers-keys) |
-| When is a ledger late with new signing rules? | After the 4th final round that covers them with three or four witnesses, and the 5th with five or six. A register that starts again holds no second round before its first is final | [04](04-signing.md#when-a-ledger-is-late) |
+| When is a ledger late with new signing rules? | After the 4th final round that covers them with three or four witnesses, and the 5th with five or six. With four or six, a round counts only with one signature more than a majority. The first round after a restore is never the deadline. A register that starts again holds no second round before its first is final | [04](04-signing.md#when-a-ledger-is-late) |
 | Should rounds carry the witnesses' signatures? | No. The count doesn't need them, and three ML-DSA-44 signatures in hourly rounds would add about 64 MB a year | [04](04-signing.md#when-a-ledger-is-late) |
 
 ## Open
