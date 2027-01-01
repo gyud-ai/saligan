@@ -10,9 +10,13 @@
 # where TLC keeps its files. Each run uses one core.
 set -euo pipefail
 : "${TLA2TOOLS_JAR:?set TLA2TOOLS_JAR to the path of tla2tools.jar}"
-# Paths may be given from the caller's folder, and this script works in its own.
+# Paths may be given from the caller's folder, and this script works in its own. A bare name in JAVA
+# is a command, not a path.
 for var in TLA2TOOLS_JAR TMPDIR JAVA; do
-  case "${!var:-}" in /*) ;; */* | *.jar) export "$var=$PWD/${!var}" ;; esac
+  case "$var=${!var:-}" in
+    *= | *=/*) ;;
+    JAVA=*/* | T*) export "$var=$PWD/${!var}" ;;
+  esac
 done
 cd "$(dirname "$0")"
 [[ -f "$TLA2TOOLS_JAR" ]] || { echo "there is no file at $TLA2TOOLS_JAR" >&2; exit 1; }
