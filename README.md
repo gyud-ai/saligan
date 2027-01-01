@@ -4,7 +4,7 @@ Saligan is an open source audit ledger, written in Rust, for software whose reco
 
 The name is Filipino for a basis or foundation.
 
-> **Status: experimental, and still being designed.** There is no code to install yet. The features below are what we plan to build, not what works today. Don't rely on Saligan for real data.
+> **Status: experimental, and still being designed.** The Rust project is set up, but there is nothing to install yet. The features below are what we plan to build, not what works today. Don't rely on Saligan for real data.
 
 ## What we're building
 
@@ -46,6 +46,19 @@ Even when it works as planned, Saligan won't:
 | The whole design and code | An outside security review, before real data | Not started |
 
 Models and tests have limits. A model covers only the cases it describes, and a test covers only what it tries. We'll publish those limits beside each result, and we won't claim a check before it has passed. The [testing style guide](docs/TESTING_STYLE.md) explains how we use each method.
+
+## Running the checks
+
+You need the latest stable [Rust](https://rust-lang.org/tools/install/), with `clippy` and `rustfmt`. From the top folder, run:
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+cargo test --workspace --all-features --locked
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps --locked
+```
+
+[CI](.github/workflows/rust.yml) is set up to run the same commands. The models have [checks of their own](models/README.md).
 
 ## Taking part
 
