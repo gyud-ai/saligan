@@ -14,7 +14,7 @@ The first release, 0.1, is planned to include:
 
 - **One step with the host application's own change.** When the host application saves a change, Saligan adds an entry in the same database transaction: a number and a sealed fingerprint of what happened. PostgreSQL and SQLCipher come first, and other databases can be added through adapters.
 - **Signed summaries.** The server regularly signs a short summary, called a checkpoint. Checkpoints follow the public [C2SP](https://c2sp.org/) formats, and carry both an Ed25519 signature and an ML-DSA-44 one, which is NIST's quantum-safe standard.
-- **Independent witnesses.** Others check that nothing in earlier checkpoints was changed or removed, sign the new one and keep a copy. Checkpoints carry no personal details. They do show the domain of whoever runs the server, so witnesses can learn who a customer is only if that customer runs it.
+- **Independent witnesses.** Others check that nothing in earlier checkpoints was changed or removed, sign the new one and keep a copy. Saligan can't check that they are independent, so choose them with care. Checkpoints carry no personal details. They do show the domain of whoever runs the server, so witnesses can learn who a customer is only if that customer runs it.
 - **A separate checking tool.** Anyone with an export and the witnesses' copies can check, offline, whether they match. For each check, the tool says passed, failed, not checked or contents deleted.
 - **Contents that can be deleted.** An event's contents can be deleted while its entry stays, and the rest can still be checked.
 - **Honest restores.** After a server is restored from a backup, the old ledger is closed and a new one starts, so that the gap shows. This part is still a proposal.

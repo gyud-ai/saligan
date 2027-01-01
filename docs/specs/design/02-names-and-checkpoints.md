@@ -97,9 +97,9 @@ What being final doesn't show:
 
 An operator can also keep witnesses away, and then no new round becomes final. That can't be prevented, but it shows: each witness's signature has a time from its own clock, so the final rounds before and after have a gap between them.
 
-**How many witnesses.** There must be at least three, and the operator must control none of them. More than half must sign before a round is final, and more than half must answer before the server signs or finishes a restore.
+**How many witnesses.** Saligan requires at least three, each with its own key. More than half must sign before a round is final, and more than half must answer before the server signs or finishes a restore.
 
-Any two groups of more than half share at least one witness. So two different histories can't both become final, and whoever answers includes one that holds the last final checkpoint. That holds as long as the shared witness is honest:
+Any two groups of more than half share at least one witness. So two different histories can't both become final, and whoever answers includes one that holds the last final checkpoint. That holds as long as the shared witnesses aren't all dishonest:
 
 | Witnesses | More than half | May be away | Always shared | May lie |
 | --- | --- | --- | --- | --- |
@@ -109,6 +109,12 @@ Any two groups of more than half share at least one witness. So two different hi
 | 6 | 4 | 2 | 2 | 1 |
 
 A liar can hide a round, or sign two histories. It can't forge the server's signatures. With three witnesses, one liar is enough to let two histories pass or to hide a final round in a restore. A fourth one covers that, and five don't. We propose that only Saligan witnesses count, so that losing one witness doesn't lose the only copy of the register.
+
+**Who the witnesses should be.** We strongly recommend witnesses that the operator doesn't control, run by different organizations. Saligan can count keys, but it can't tell who is behind them. So this is advice and not a rule.
+
+It matters because a witness that the operator controls is one that may lie. With one of three, or two of four, the operator could already have two histories signed, and that shows only to someone who compares the honest witnesses' copies. With more than half, the operator can have any history signed, and the signatures prove little.
+
+**A public blockchain as an extra copy.** A host application may add an adapter that posts the register's fingerprint to one. That gives a dated copy that the operator can't quietly change. It doesn't count as a witness, because a blockchain doesn't check that the register only grew. Each post is public for good, and shows when the register was active. This is optional, and not planned for the first release.
 
 **Before the server signs,** it asks the witnesses what they hold. It signs only if its ledger extends that. If not, it signs nothing and alerts a person. If the witnesses can't be reached, only the checkpoint waits. Saving goes on.
 

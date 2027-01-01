@@ -57,6 +57,8 @@ For each new version of the signing policy, the tool shows how many rounds passe
 
 The time saved is shown as the server's claim. The tool points out one that doesn't fit between the rounds around its entry.
 
+The tool lists the witnesses whose signatures it counted, and always says that it can't tell whether they are independent of the operator.
+
 A signature type that isn't quantum-safe is always named in the result.
 
 ## Files from strangers
@@ -65,4 +67,4 @@ Every size has a fixed limit. A file that the tool can't read is a failure, neve
 
 ## What the tool can't show
 
-That a record was true, that everything was recorded, or anything about entries that no witness ever covered.
+That a record was true, that everything was recorded, whether the witnesses are independent, or anything about entries that no witness ever covered.

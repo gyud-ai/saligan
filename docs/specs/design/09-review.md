@@ -21,7 +21,7 @@ Everything else in these files is a proposal, including the details of those dec
 
 ## Open
 
-1. Who the witnesses are, and what makes them independent. At least three are needed, and more than half must sign. We suggest four, because with three none may lie.
+1. Who the witnesses should be, and what we advise about their independence, which Saligan can't check. At least three are needed, and more than half must sign. We suggest four, because with three none may lie.
 2. Whether a standard witness may count toward those that must sign.
 3. How often to hold a round, and whether to hold one early after a set number of entries. Whatever comes after the last final round isn't fully protected from outside.
 4. How long a ledger may stay unconfirmed, or new signing rules may wait for a final round, before that counts as a failure.
