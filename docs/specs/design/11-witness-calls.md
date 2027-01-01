@@ -6,7 +6,9 @@ They are needed for three things that C2SP's calls have no place for: to hand ov
 
 ## The calls
 
-`<write>` and `<read>` are the prefixes that C2SP calls the submission and the monitoring prefix. `<origin hash>` is the SHA-256 of the register's name in lowercase hex, as C2SP has it. A ledger without a register takes the register's place in all of this.
+`<write>` and `<read>` are the prefixes that C2SP calls the submission and the monitoring prefix. `<origin hash>` is the SHA-256 of the register's name in lowercase hex, as C2SP has it.
+
+**A ledger without a register** is watched directly, and uses the same calls with its own name. But its witnesses never get its events, because those can hold personal details, and a witness keeps what it has. They keep the checkpoints only. The one exception is the entry for a [change of keys](02-names-and-checkpoints.md#changing-the-servers-keys), which has nothing personal in it. A witness refuses any other contents for such a ledger.
 
 | Call | Who uses it | What it does |
 | --- | --- | --- |
@@ -15,7 +17,7 @@ They are needed for three things that C2SP's calls have no place for: to hand ov
 | `GET <read>/<origin hash>/saligan/v1/contents?from=<number>` | Anyone who checks | Gives the contents from that entry on, as an export, with every checkpoint and signature line that the witness keeps |
 | `POST <write>/saligan/v1/close` | The server, after a restore | Closes the old register and names the new one |
 
-All of them use [the encrypted connection](02-names-and-checkpoints.md#protecting-the-connections) that the rest of Saligan uses. The two `POST` calls also need the server to identify itself, by a means that the witness and the operator agree on, such as a client certificate. Without that, anyone could fill a witness's disk or close a register. It is separate from the keys that sign checkpoints, because [those sign nothing else](02-names-and-checkpoints.md#the-checkpoint).
+All of them use [the encrypted connection](02-names-and-checkpoints.md#protecting-the-connections) that the rest of Saligan uses. The two `POST` calls also need the server to identify itself, by a means that the witness and the operator agree on, such as a client certificate. Without that, anyone could fill a witness's disk or close a register. Whoever runs the witness sets down which names belong to which server, when they add a register. A call about a name that belongs to somebody else is refused. This is separate from the keys that sign checkpoints, because [those sign nothing else](02-names-and-checkpoints.md#the-checkpoint).
 
 Whoever runs the witness decides who may read the contents. They show how many ledgers there are and how fast they grow, under random codes.
 
@@ -42,7 +44,7 @@ The answer is text, one line for each item and always in this order:
 saligan/state/v1
 <the register's name>
 size <size of the newest checkpoint that the witness accepted>
-contents <number of the last entry whose contents are kept>
+contents <number of the last entry whose contents are kept, or - for a ledger without a register>
 keys <SHA-256 of the server's pair of public keys that it uses, in lowercase hex>
 closed-by <the new register's name, or - if it isn't closed>
 ```
@@ -63,9 +65,9 @@ saligan/close/v1
 
 The witness:
 
-1. checks that it knows at least one of the earlier names, that all names have the same domain and the same family part, and that it hasn't closed the new one already;
-2. saves, before it answers, that every earlier register in the list is closed, and by which new one. It then accepts the new name with the same keys;
-3. answers with the newest checkpoint of each earlier register that it knows, every signature line that it has for it, and the contents that it keeps, as an export.
+1. checks that it knows at least one of the earlier names, that every one it knows belongs to the server that is calling, that all names have the same domain and the same family part, and that it hasn't closed the new one already. If any of this fails, it closes nothing;
+2. saves, before it answers, that every earlier register in the list is closed, and by which new one. It then accepts the new name with the same keys, as belonging to the same server;
+3. answers with the newest checkpoint of each earlier register that it knows, every signature line that it has for it, and any contents that it keeps, as an export.
 
 From then on, it treats the earlier names as unknown when a checkpoint arrives. C2SP's answer to that is "404 Not Found", so the witness still follows the standard. It goes on giving out the old contents.
 
@@ -74,7 +76,7 @@ From then on, it treats the earlier names as unknown when a checkpoint arrives. 
 - **A register that finds itself closed** signs nothing more, and alerts a person. Another server may be using its records.
 - **After a theft of the keys** this call isn't enough, because the new register has new keys. A person gives them to the witness [by another way](02-names-and-checkpoints.md#if-a-witness-holds-a-false-checkpoint).
 
-Whoever can identify themselves as the server can close a register that is still in use. That stops its signatures and shows at once. The register then has to start again.
+Whoever can identify themselves as the server can still close that server's own register while it is in use. That stops its signatures and shows at once. The register then has to start again.
 
 **A witness that only follows the standard** has no such call. So it can't count toward the witnesses [that must sign](02-names-and-checkpoints.md#witnesses). It may still sign as an extra.
 

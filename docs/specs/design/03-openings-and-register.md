@@ -148,13 +148,13 @@ Proposed, for format 32,770. What it waits for is in [05](05-restarts.md#confirm
 | Field of a line | Bytes | Value |
 | --- | --- | --- |
 | Name | 1 + its length | The full name |
-| Result | 1 | 1: this is the newest state that an answering witness holds. 2: no witness holds one, and the round has no line for it. 3: a witness holds this state, and a person [decided to leave it out](05-restarts.md#if-the-register-is-restored) |
+| Result | 1 | 1: the newest state that an answering witness holds, not counting any with result 3. For an earlier register, this is the round that was taken back. 2: there is no such state, and the round has no line for it. 3: a witness holds this newer state, and a person [decided to leave it out](05-restarts.md#if-the-register-is-restored) |
 | Size | 8 | 0 for 2 |
 | Root hash | 32 | All zeros for 2 |
 | Round | 8 | The round in which a witness holds this state. For an earlier register, its newest round. 0 if there is none |
 
-Result 3 comes in addition to a line with result 1 or 2 for the same name. So what a person left out stays visible for good.
+Result 3 comes in addition to a line with result 1 or 2 for the same name. Say a witness holds round 10 with only one of the server's signatures, and a person goes back to round 9. Then round 9 has result 1, and round 10 has result 3. If nothing older is held, the name has result 2 and result 3. So what a person left out stays visible for good.
 
 ## Proof for one event
 
-It takes two steps: from the event to its ledger's root hash, and from that line to the register's checkpoint. Both are in the [export](10-export.md#receipts).
+It takes two steps: from the event's entry to its ledger's root hash, and from the ledger's line in a round to the register's checkpoint. An owner's receipt covers only the second. [10-export.md](10-export.md#receipts) says what has to be added for the first.

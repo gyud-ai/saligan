@@ -14,7 +14,7 @@ The operator decides, because Saligan doesn't know who may see what. There are t
 | Without contents | The same, but without the events, their formats, times, signatures and secrets | Numbers, fingerprints, hashes, growth, the register and repeats. The other checks are "not checked" |
 
 - **A full export can be read by whoever holds it.** It needs the same protection as the database, and the deletions that come later don't reach it.
-- **An export can hold a single event with its contents.** Each event has a secret of its own, so showing one doesn't open the others.
+- **An export can hold a single event with its contents.** Each event has a secret of its own, so showing one doesn't open the others. If a person signed a change of several events, [the signature can be checked](04-signing.md#the-signatures-byte-by-byte) only with all of them.
 - **Both kinds show the idempotency keys.** That is one more reason to use [random codes](01-entries.md#the-idempotency-key).
 - **We suggest that the host application records each export** as an event of its own: what was given out, and to whom, by a random code.
 
@@ -84,6 +84,13 @@ A [short check](06-checking-tool.md#routine-checks) starts from the last checkpo
 
 ## Receipts
 
-An owner's [receipt](03-openings-and-register.md#the-register) is a small export: the register's final checkpoint with its signature lines, the entry of its round, and two proofs of type 6, one for that entry and one for the owner's line, which comes with it. The tool checks it like any other export.
+An owner's [receipt](03-openings-and-register.md#the-register) is a small export:
 
-C2SP is working on a format for such proofs, [tlog-proof](https://c2sp.org/tlog-proof). On 2 January 2027 it had no released version. We propose not to wait for it, and to offer it as well once it is stable. It would cover only the first of the two steps.
+- the register's final checkpoint, with its signature lines;
+- the entry that registered the ledger, which ties its number to its name, and a proof of type 6 for it;
+- the entry of the round, and a proof of type 6 for it;
+- the ledger's line in that round, and a proof of type 6 for it.
+
+**A receipt covers the ledger and not any one event.** To show that one event was recorded, the export also holds that event's entry, and a proof of type 6 from it to the size and root hash in the ledger's line. The tool checks both kinds like any other export.
+
+C2SP is working on a format for such proofs, [tlog-proof](https://c2sp.org/tlog-proof). On 2 January 2027 it had no released version. We propose not to wait for it, and to offer it as well once it is stable. It would cover only the step from an entry of the register to its checkpoint.

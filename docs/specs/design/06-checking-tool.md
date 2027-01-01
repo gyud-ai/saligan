@@ -38,7 +38,7 @@ Each result comes with the numbers of the entries it covers. If one part of a ch
 | Restarts | Another ledger of the family that any witness holds isn't named by any entry, or a size or root is wrong | The witnesses' other ledgers, or the list, weren't given. Or the list or an entry names a ledger that no witness holds, or the confirmation says that the round had no line for it. That applies even if the ledger itself was given. The tool shows the name |
 | Confirmed | A checkpoint covers no confirmation where one was needed | The ledger isn't confirmed yet. The tool says since when, and how many rounds were held since |
 | Repeats | One idempotency key was used for two changes in ledgers of one family that are both still there | The key was deleted |
-| People's signatures | Signing was on and a signature is missing, wrong, for another change, by an unknown key, or by a key that was withdrawn in an earlier entry. Or signing was off and there is one | Signing was off and there is none, the signature's type is unknown to the tool, or there is a signature but another event of the same change was deleted. Or a deleted key record could explain the result, as described below |
+| People's signatures | Signing was on and a signature is missing, wrong, for another change, by an unknown key, or by a key that was withdrawn in an earlier entry. Or signing was off and there is one | Signing was off and there is none, the signature's type is unknown to the tool, or there is a signature but another event of the same change was deleted or isn't in the export. Or a deleted key record could explain the result, as described below |
 | Signing policy | A copy differs from the register's, a version lacks approvals, a version names any round but the next one after its entry, or a ledger was late in adopting stricter rules, by a limit that is [still open](04-signing.md#one-policy-for-all-ledgers) | The register wasn't given. The ledger's own copy is still used. Or whether a ledger was late depends on something that the witnesses' copies don't settle, such as whether or when a round became final |
 
 **A name that is only on the outside list** may belong to a ledger that was never opened, because the name is written there first. It may also belong to one that was lost before any witness saw it. The tool can't tell which, so it doesn't call that a failure.
@@ -87,6 +87,7 @@ The rounds' contents come from the witnesses. The new entries and the proofs com
 
 - the register's checkpoint, and the last line of every ledger;
 - the signing policy that each ledger follows, and the signing keys that were added and withdrawn. These carry no names, but the keys belong to people, so the file needs care. If such a key's record is deleted later, the tool deletes it here too;
+- every deletion of a signing key's record: which entry recorded it, which entry it was about, and whether the key was being added or withdrawn. Later signatures [depend on it](#the-checks);
 - the results, with everything that failed or wasn't checked.
 
 It doesn't save idempotency keys. So a short check finds repeats among the new entries only, and says "not checked" for a repeat of an older one. A full check covers them all.

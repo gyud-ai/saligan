@@ -61,7 +61,9 @@ Proposed. This is what goes into the [signatures field](01-entries.md#the-exact-
 | Client data | 2 + its length | The same |
 | Signature | 2 + its length | For type 1, ML-DSA-44 and then Ed25519 (2,484 bytes). For a passkey, as it gives it |
 
-With one signature of type 1, the field takes 3,870 bytes. A signature covers the whole change, and it is repeated in every event of the change that needs one. So each event shows by itself that it was signed, at the cost of some space.
+With one signature of type 1, the field takes 3,870 bytes. A signature covers the whole change, and it is repeated in every event of the change that needs one. That costs some space, but no event loses its signature when another one is deleted.
+
+**To check a signature, the tool needs every event of the change, with its secret.** If one was deleted or left out of an export, the signature is "not checked", because its part of what was signed can't be computed.
 
 **Two separate signatures, for now.** [RFC 10073](https://www.rfc-editor.org/info/rfc10073) combines ML-DSA-44 and Ed25519 into one signature of the same size. It is meant for certificates, and was published in November 2026. We propose to keep two separate ones for device keys and approvals in version 0.1, as in checkpoints. Both must be valid. The whole pair is named in what a person signs, and in the list of approvers, so nobody can drop one without the check failing. A combined type can get a number of its own later.
 
@@ -120,7 +122,7 @@ Proposed. **Signing key added** (32,775):
 
 The proof covers `saligan/key/v1`, a zero byte, the family part of the ledger's name (16), the idempotency key (1 + its length), and the fields above from the layout version to the random bytes. A passkey signs the SHA-256 hash of that as its challenge. It shows that whoever added the key could use it.
 
-While signing is on for this kind of event, "nobody" is refused. So the first keys are added while it is off, or someone who is already registered vouches for them.
+While signing is on for this kind of event, "nobody" is refused. While it is off, only "nobody" is possible, because [no signature is accepted then](#on-and-off). So a host application that wants an old key to sign for a new one has to turn signing on for added keys. The first keys are added while it is off, or someone who is already registered vouches for them.
 
 **Signing key withdrawn** (32,776):
 
