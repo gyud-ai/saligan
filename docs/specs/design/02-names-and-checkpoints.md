@@ -118,4 +118,6 @@ Signatures count as a pair: the checking tool needs both signatures of one pair 
 
 A Saligan witness moves when it accepts a checkpoint that covers that entry and has all four signatures. One valid signature is enough to sign a checkpoint, but not to change the keys. A witness that only follows the standard can't read the entry, so whoever runs it changes the keys by hand.
 
+**A witness that was away during the change** catches up by the same rule. It can't check a checkpoint that has only the new pair, so the server first sends it one that it saved during the change, with all four signatures. With it go the entry that names the new pair, and the proofs that the checkpoint contains that entry and extends the last one this witness accepted. The witness checks all of it, moves to the new pair, and then takes the newest checkpoint. If it missed several changes, it goes through them one at a time, in order. So the server keeps a checkpoint with all four signatures from every change.
+
 **If the old pair was stolen first,** this isn't enough, because the thief can sign too. A person then gives each witness the new pair by another way, and every ledger starts again. No model covers that new start.
