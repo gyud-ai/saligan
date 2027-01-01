@@ -9,8 +9,12 @@
 # RUNS says how many runs go at the same time (2), HEAP is the memory for each (2g), and TMPDIR says
 # where TLC keeps its files. Each run uses one core.
 set -euo pipefail
-cd "$(dirname "$0")"
 : "${TLA2TOOLS_JAR:?set TLA2TOOLS_JAR to the path of tla2tools.jar}"
+# Paths may be given from the caller's folder, and this script works in its own.
+for var in TLA2TOOLS_JAR TMPDIR JAVA; do
+  case "${!var:-}" in /*) ;; */* | *.jar) export "$var=$PWD/${!var}" ;; esac
+done
+cd "$(dirname "$0")"
 [[ -f "$TLA2TOOLS_JAR" ]] || { echo "there is no file at $TLA2TOOLS_JAR" >&2; exit 1; }
 
 # One run: a name, what must happen, then changes to Register.cfg as NAME=value. What must happen is
