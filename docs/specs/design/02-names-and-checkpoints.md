@@ -78,7 +78,7 @@ With a register, witnesses watch the register and not every ledger. There are tw
 | Standard witness | That the register only grew | The latest checkpoint |
 | Saligan witness | Also that every ledger in the round only grew | Every checkpoint, and the register's contents |
 
-**A checkpoint is final** once it has both of the server's signatures and enough witnesses have signed it. A witness saves a checkpoint before it signs, so those witnesses also hold it. The proposal is four independent witnesses, of which three must sign.
+**A checkpoint is final** once it has both of the server's signatures and enough witnesses have signed it. A witness saves a checkpoint before it signs, so those witnesses also hold it. Enough means **more than half of all the witnesses**, counting those that are away.
 
 **A round is final** when the checkpoint made for it is final. A later final checkpoint protects earlier rounds too, but doesn't make them final themselves. Otherwise a round could become final long after it was held, and a time limit that starts there would be over before anyone knew.
 
@@ -97,12 +97,18 @@ What being final doesn't show:
 
 An operator can also keep witnesses away, and then no new round becomes final. That can't be prevented, but it shows: each witness's signature has a time from its own clock, so the final rounds before and after have a gap between them.
 
-For *W* witnesses, of which *f* may lie, *Need* must sign, and *Ask* must answer before the server signs:
+**How many witnesses.** There must be at least three, and the operator must control none of them. More than half must sign before a round is final, and more than half must answer before the server signs or finishes a restore.
 
-- 2 × *Need* − *W* > *f*, so that two different histories can't both become final;
-- *Need* + *Ask* − *W* > *f*, so that those asked include an honest one that holds the last final checkpoint.
+Any two groups of more than half share at least one witness. So two different histories can't both become final, and whoever answers includes one that holds the last final checkpoint. That holds as long as the shared witness is honest:
 
-With *W* = 4, *Need* = 3 and *Ask* = 3, one witness may lie. Two liars among four can let two histories pass. We propose that only Saligan witnesses count toward *Need*, so that losing one witness doesn't lose the only copy of the register.
+| Witnesses | More than half | May be away | Always shared | May lie |
+| --- | --- | --- | --- | --- |
+| 3, the minimum | 2 | 1 | 1 | None |
+| 4, what we suggest | 3 | 1 | 2 | 1 |
+| 5 | 3 | 2 | 1 | None |
+| 6 | 4 | 2 | 2 | 1 |
+
+A liar can hide a round, or sign two histories. It can't forge the server's signatures. With three witnesses, one liar is enough to let two histories pass or to hide a final round in a restore. A fourth one covers that, and five don't. We propose that only Saligan witnesses count, so that losing one witness doesn't lose the only copy of the register.
 
 **Before the server signs,** it asks the witnesses what they hold. It signs only if its ledger extends that. If not, it signs nothing and alerts a person. If the witnesses can't be reached, only the checkpoint waits. Saving goes on.
 
@@ -129,7 +135,7 @@ It hides what is sent, and it changes no fingerprint, checkpoint or other format
 
 1. An entry names the new pair of public keys.
 2. Every checkpoint that covers that entry is signed with both pairs, for as long as the old pair exists.
-3. The old pair is destroyed once a checkpoint with all four signatures is final, because *Need* witnesses have then moved to the new pair. After that, checkpoints are signed with the new pair only.
+3. The old pair is destroyed once a checkpoint with all four signatures is final, because more than half of the witnesses have then moved to the new pair. After that, checkpoints are signed with the new pair only.
 
 Signatures count as a pair: the checking tool needs both signatures of one pair that it trusts, and never one from each pair. It ignores a pair that it doesn't know. One whole pair is enough, because checkpoints from before and after the change carry only one. But if any signature from a pair that it knows is wrong, it refuses the checkpoint.
 

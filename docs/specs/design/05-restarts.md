@@ -31,7 +31,7 @@ Under a new history number, a server opens the ledger of every owner it has befo
 
 ## Confirmed later
 
-The new ledger takes changes at once. It isn't included in a signed summary until *Ask* witnesses have answered. Then a confirmation entry records, for every earlier ledger of the family, the newest state that any of them holds. Until then the ledger is **not yet confirmed**, and the checking tool says so.
+The new ledger takes changes at once. It isn't included in a signed summary until more than half of the witnesses have answered. Then a confirmation entry records, for every earlier ledger of the family, the newest state that any of them holds. Until then the ledger is **not yet confirmed**, and the checking tool says so.
 
 If witnesses hold a ledger that neither the database nor the list knows, the list has failed. The server signs nothing and alerts a person.
 
@@ -82,17 +82,17 @@ We have no model of the marks yet, and need one before building them.
 
 ## If the register is restored
 
-The register is a ledger, so it closes and starts again by the same rules. Its contents come back from the witnesses' copies. **We propose that it takes the newest round that any answering witness holds, final or not:**
+The register is a ledger, so it closes and starts again by the same rules. Its contents come back from the witnesses' copies. **This is what we propose:**
 
-1. *Ask* witnesses answer, and each says what it holds.
-2. The server takes the newest round that any of them holds, if it has both of the server's signatures. So a Saligan witness keeps every signature line that it was given, not only the one that it checked.
-3. If that round has only one of the two, or if two rounds contradict each other, the server takes nothing and alerts a person. It may be a false round made with one stolen key. Going back to an older round without a word could hide a loss.
-4. A witness that has answered the new register signs nothing more for the old one. Otherwise a round that was left out could still become final later.
-5. What was taken back counts as final only once a round of the new register is [final](02-names-and-checkpoints.md#witnesses).
+1. More than half of the witnesses answer, and each says what it holds.
+2. The server takes the newest round that any of them holds, final or not, if both of the server's signatures on it are valid. A Saligan witness therefore keeps every signature line that it was given.
+3. Otherwise, or if two rounds contradict each other, it takes nothing and asks a person. One stolen key is enough to make such a round, and going back to an older one without a word could hide a loss.
 
-**Why it isn't limited to final rounds.** The server can't always tell which those are. With three witnesses of which two must sign, say witnesses 1 and 2 hold the last round, so it is final. If only 1 and 3 answer, the server sees it at one witness. A server that took only what it could show to be final would drop it, and forget every ledger that it was the first to list.
+A witness that has answered signs nothing more for the old register, so that a round that was left out can't become final later. What was taken back is final once a round of the new register is.
 
-A small, unfinished model found this case. It doesn't cover the two kinds of signature, so steps 2 and 3 aren't modeled. How a witness learns that the old register is closed, and how a standard witness would do it, isn't settled.
+**Why not only final rounds?** The server can't always tell which those are. With three witnesses, say 1 and 2 hold the last round, so it is final. If 1 and 3 answer, the server sees it at only one. It would drop it, and forget every ledger that it was the first to list.
+
+A small, unfinished model found this case. It doesn't cover the server's two signatures. How a witness learns that the old register is closed, and how a standard witness would do it, isn't settled.
 
 What the register recorded after the round that it took back may be lost:
 
