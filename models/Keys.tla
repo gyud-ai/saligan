@@ -20,6 +20,9 @@ Simplified:
 Not covered: a pair stolen before the change, which needs another way to hand out keys, a restore
 during a change, a witness that only follows the standard and is changed by hand, and whether anything
 ever finishes.
+
+Checked for: three witnesses, one change and up to 4 entries, or two changes and 4 entries. Four witnesses,
+of which one lies, for one change and 3 entries. README.md lists the setups.
 *)
 EXTENDS Naturals, FiniteSets, TLC
 

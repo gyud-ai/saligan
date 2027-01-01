@@ -20,6 +20,9 @@ Simplified:
 
 Not covered: contents that never reach the witnesses, several ledgers, openings and confirmations, what
 follows after a person was asked, a change of keys (see Keys), and whether anything ever finishes.
+
+Checked for: three witnesses that are honest, and four or six of which one lies. At most two rounds, one
+ledger with up to two entries, and one restore. README.md lists the setups.
 *)
 EXTENDS Naturals, Sequences, FiniteSets, TLC
 

@@ -30,6 +30,9 @@ Simplified:
 Not covered: a server that lies about what it knows, a ledger that can't reach the register, a
 restore that loses the new rules altogether, several new versions at once, and whether anything ever
 finishes. Witnesses that lie are covered only by Liars: they sign anything, and the server never learns it.
+
+Checked for: three witnesses and up to 6 rounds, or 5 rounds and one restore, or 4 rounds and two. Four
+witnesses, also if one lies, and 5 rounds without a restore. README.md lists the setups.
 *)
 EXTENDS Naturals, FiniteSets, TLC
 

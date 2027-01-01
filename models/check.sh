@@ -67,9 +67,12 @@ if [[ "${1:-}" == --one ]]; then shift; one "$@"; exit; fi
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/saligan-tlc.XXXXXX")"
 export WORK
-models="${MODELS:-Register Lies Keys Policy}"
-models="${models// /|}"
 trap 'rm -rf "$WORK"' EXIT
+models=
+for model in ${MODELS:-Register Lies Keys Policy}; do
+  [[ -f "$model.cfg" ]] || { echo "there is no model called $model" >&2; exit 1; }
+  models="${models:+$models|}$model"
+done
 {
   [[ "${1:-}" == quick ]] || grep -E "^($models) all-" runs.txt
   grep -E "^($models) " runs.txt | grep -v ' all-'
