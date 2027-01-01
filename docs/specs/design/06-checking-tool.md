@@ -19,7 +19,7 @@ For each check, the tool says one of these, and why. It never says "verified" fo
 | **Not checked** | Something needed for it wasn't there. The tool says what |
 | **Contents deleted** | The entry is in place, its contents are gone, and a deletion says so |
 
-Contents that are missing with no deletion recorded are a failure.
+Contents that are missing with no deletion recorded are a failure. There are two exceptions, and both are "not checked". The export may say that they were [left out](10-export.md#the-file). Or the ledger is closed and the family's later ledgers weren't all given, because [the deletion would be in one of those](01-entries.md#deleting-an-events-contents).
 
 ## The checks
 
@@ -27,7 +27,7 @@ Each result comes with the numbers of the entries it covers. If one part of a ch
 
 | Check | Fails when | Not checked when |
 | --- | --- | --- |
-| Contents | An event doesn't match its entry | |
+| Contents | An event doesn't match its entry, or is missing and no deletion says so | It was left out of the export, or a later ledger that could hold the deletion wasn't given |
 | Numbers | They have a gap, or don't start at 1 | |
 | Opening | Entry 1 isn't an opening, there is another one later, or its bytes break a rule | Its layout version is newer than the tool |
 | Root | The entries don't give the hash in a round or checkpoint | No witness's copy was given, or the entries come after the last one |
@@ -36,7 +36,7 @@ Each result comes with the numbers of the entries it covers. If one part of a ch
 | Growth | Two rounds or checkpoints of one ledger contradict each other, or a round marks the ledger as failed. Every round is compared, not only the first and last, and also those that aren't final | There is only one, or a proof or a round's contents weren't given |
 | Set | A number or line is missing in the register, or a ledger isn't the one registered | There is no register, or it wasn't given |
 | Restarts | Another ledger of the family that any witness holds isn't named by any entry, or a size or root is wrong | The witnesses' other ledgers, or the list, weren't given. Or the list or an entry names a ledger that no witness holds, or the confirmation says that the round had no line for it. That applies even if the ledger itself was given. The tool shows the name |
-| Confirmed | A checkpoint covers no confirmation where one was needed | The ledger isn't confirmed yet. The tool says since when |
+| Confirmed | A checkpoint covers no confirmation where one was needed | The ledger isn't confirmed yet. The tool says since when, and how many rounds were held since |
 | Repeats | One idempotency key was used for two changes in ledgers of one family that are both still there | The key was deleted |
 | People's signatures | Signing was on and a signature is missing, wrong, for another change, by an unknown key, or by a key that was withdrawn in an earlier entry. Or signing was off and there is one | Signing was off and there is none, the signature's type is unknown to the tool, or there is a signature but another event of the same change was deleted. Or a deleted key record could explain the result, as described below |
 | Signing policy | A copy differs from the register's, a version lacks approvals, a version names any round but the next one after its entry, or a ledger was late in adopting stricter rules, by a limit that is [still open](04-signing.md#one-policy-for-all-ledgers) | The register wasn't given. The ledger's own copy is still used. Or whether a ledger was late depends on something that the witnesses' copies don't settle, such as whether or when a round became final |
@@ -63,7 +63,7 @@ A signature type that isn't quantum-safe is always named in the result.
 
 ## Routine checks
 
-With a register, witnesses don't check that each ledger only grew, so someone has to run the tool regularly. We suggest once a day. The shorter the wait, the sooner a change shows. It's best run by someone that the operator doesn't control, such as an auditor. Saligan can't tell whether anyone runs it.
+With a register, witnesses don't check that each ledger only grew, so someone has to run the tool regularly. We suggest a short check once a day, and a full one at least once a month. The shorter the wait, the sooner a change shows. It's best run by someone that the operator doesn't control, such as an auditor. Saligan can't tell whether anyone runs it.
 
 There are two kinds of check:
 
@@ -74,18 +74,26 @@ There are two kinds of check:
 | Each ledger | Every entry is hashed again, and compared with every round | Proof that it only grew from each round to the next, and the new entries are hashed |
 | Misses | Only what the tool [can't show](#what-the-tool-cant-show) | Also a change to an older entry in the database, made after it was last read |
 
-- **The first check is always a full one,** and so is the first after the register starts again. A full check is also needed now and then, because a short one doesn't read old entries again. How often isn't settled.
+- **The first check is always a full one,** and so is the first after the register starts again. A full check is also needed now and then, because a short one doesn't read old entries again.
 - **Looking only at the latest checkpoint isn't enough.** A ledger could shrink in one round and grow back in a later one. So every round since the last check is compared with the one before it.
 - **A proof that a ledger only grew is small.** It takes a few dozen hashes at most, even for a ledger with millions of entries. If nothing changed in a ledger, its size and hash are the same and no proof is needed.
 - **A ledger fails** if a round marks it as failed, if it got smaller, if its hash changed while its size didn't, or if a proof is wrong. If a proof is missing, the result is "not checked", and the tool names the ledger and the rounds. An operator who hides something may simply not give the proof, so that needs an answer.
 - **After a restart, both kinds of check look for a gap.** The new ledger's opening says how far the database still reached, and the last line of the earlier ledger says how far it had got. If the line covers more, or something else, the tool shows the gap. It says how many entries the line has beyond the opening. If the two have the same size but different hashes, or nothing shows that the entries up to the opening are the same, it says that it can't tell how many entries are lost or different. This is needed even if no round was marked as failed, because the earlier ledger may have been closed first. If the confirmation leaves the gap out or gets it wrong, "Restarts" fails.
 - **The checker keeps its saved checkpoint and results** where the operator can't change them. Otherwise the next check could start from a false one.
 
-The rounds' contents come from the witnesses. The new entries and the proofs come from the operator, and don't have to be trusted, because they are checked against the rounds. Some checks, such as those for repeats and for people's signatures, also need facts from older entries. What the tool saves for them, and how the operator gives out only the new part of an export, isn't settled.
+The rounds' contents come from the witnesses. The new entries and the proofs come from the operator, and don't have to be trusted, because they are checked against the rounds. The operator gives out [only what is new](10-export.md#only-what-is-new).
+
+**What the tool saves after a check,** so that the next short one can go on from there:
+
+- the register's checkpoint, and the last line of every ledger;
+- the signing policy that each ledger follows, and the signing keys that were added and withdrawn. These carry no names, but the keys belong to people, so the file needs care. If such a key's record is deleted later, the tool deletes it here too;
+- the results, with everything that failed or wasn't checked.
+
+It doesn't save idempotency keys. So a short check finds repeats among the new entries only, and says "not checked" for a repeat of an older one. A full check covers them all.
 
 ## Files from strangers
 
-Every size has a fixed limit. A file that the tool can't read is a failure, never a pass. The limits and the export's format aren't settled.
+Every size has a fixed limit. A file that the tool can't read is a failure, never a pass. The [export](10-export.md#rules-for-reading) has the limits and the format.
 
 ## What the tool can't show
 

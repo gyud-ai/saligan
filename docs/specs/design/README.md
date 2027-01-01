@@ -60,6 +60,8 @@ An event's contents can be deleted. Its entry stays, and the rest still checks o
 | [06-checking-tool.md](06-checking-tool.md) | What is checked, and the results |
 | [07-storage.md](07-storage.md) | What any storage must be able to do, and the tests it must pass |
 | [08-database.md](08-database.md) | The tables for PostgreSQL, SQLite and SQLCipher |
+| [10-export.md](10-export.md) | The file that the checking tool reads, and owners' receipts |
+| [11-witness-calls.md](11-witness-calls.md) | What a Saligan witness offers besides C2SP's calls |
 | [09-review.md](09-review.md) | Where the decisions are recorded, what is open, and what we'd like reviewers to look at |
 
 ## What it can't do

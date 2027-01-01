@@ -12,7 +12,7 @@ Fields follow each other in this order, with nothing between them. Numbers are b
 | --- | --- | --- |
 | Label | 17 | `saligan/event/v1`, then one zero byte |
 | Event's format | 2 | A number that says how to read the event |
-| Time saved (proposed) | 8 | Seconds since 1970, by the server's clock. See "Times" |
+| Time saved | 8 | Seconds since 1970, by the server's clock. See "Times" |
 | Signatures | 4 + their length | The length, then the signatures. 0 means unsigned. See [04-signing.md](04-signing.md) |
 | Event | The rest | The bytes exactly as stored |
 
@@ -69,7 +69,7 @@ An auditor can look for repeats with the keys, places, counts and event seals al
 
 ## Times, and work that arrives late
 
-This part is proposed, and is our own reasoning. No model covers it.
+Saligan saves the server's time with every event. The [decision record](../../adr/accepted/data/2027-01-02-save-the-servers-time-with-every-event.md) says why. The rest of this part is proposed, and is our own reasoning. No model covers it.
 
 A computer can lose its connection and send its changes later. Each entry gets the next number when it is saved, so earlier entries never move. **The numbers show the order of saving, not the order of the work.** Two times tell the rest:
 
@@ -79,7 +79,7 @@ A computer can lose its connection and send its changes later. Each entry gets t
 | Where it goes | In the host application's own event. Saligan doesn't read it | In Saligan's format, sealed with the event but outside it |
 | On a resend | Stays exactly the same | Not compared. The first save keeps its time |
 | Covered by a person's signature | Yes, as part of the event | No. The person signs before it is known |
-| When it must be settled | Before the host application's own first event | **Before the first real entry of any ledger,** because it changes what the event seal covers |
+| Can it be added later | Yes, by the host application, in a new format of its own | **No,** not to entries that are already made. So it is there from the start |
 
 - **The host application writes the time done once,** together with the idempotency key, and says in the event whose clock it was. A resend with a new time is a different event, and is refused.
 - **The host application must not put the time of arrival in its event.** It differs on every resend, so an honest resend would be refused. That is why Saligan needs a place of its own for it.
@@ -119,8 +119,27 @@ An event is deleted whole, never in part. A host application that must keep some
 
 - The entry never changes, so its number, its fingerprint and the tree can still be checked. If a person signed a change of several events and one of them is deleted, that signature can't be checked any more, because it covers them all. The tool then says "not checked" for it.
 - With the secret gone, nobody can test a guess against the seal.
-- **The deletion is an event of its own.** It says which entry's contents were deleted, when, and under which rule. It never says what they were, with one exception: if it was a signing key being added or withdrawn, the deletion says which of the two. Otherwise a good signature by that key would look like one by an unknown key. This shows no name and no key. Its exact bytes aren't laid out yet.
-- If a key must go too, the host application may delete it once every event of that change is deleted. It then goes from all the entries of the change at once, together with their event seals, because a copy left on one of them would still be readable. The deletion's entry says that the key went too. The check for repeats then says "not checked" for those entries, and a late resend would be saved as new.
+- **The deletion is an event of its own.** It says which entry's contents were deleted, and under which rule. When it happened is its time saved. It never says what the contents were, with one exception: if it was a signing key being added or withdrawn, the deletion says which of the two. Otherwise a good signature by that key would look like one by an unknown key. This shows no name and no key.
+- **A closed ledger takes no new entries.** So the deletion goes into the ledger that the family has in use, and names the ledger that the contents were in.
+- **A restore can bring deleted contents back,** and lose the deletion too. The host application has to delete them again. It needs its own list of deletions, somewhere that the restore doesn't touch.
+- If a key must go too, the host application may delete it once every event of that change is deleted. It then goes from all the entries of the change at once, together with their event seals, because a copy left on one of them would still be readable. This gets a deletion entry of its own. The check for repeats then says "not checked" for those entries, and a late resend would be saved as new.
+
+### A deletion, byte by byte
+
+Proposed, for format 32,772. Numbers are big-endian, and nothing stands between the fields.
+
+| Field | Bytes | Value |
+| --- | --- | --- |
+| Layout version | 2 | 1 |
+| What was deleted | 1 | 1: the contents of one event. 2: the idempotency key and event seals of a whole change, whose contents were already deleted |
+| Ledger | 1 + its length | The full name of the ledger that it was in. A length of 0 for this one |
+| First entry | 8 | The entry, or the first entry of the change |
+| Number of entries | 2 | 1 for contents. For a key, all the events of the change |
+| Kind of event | 1 | 1: the host application's own. 2: signing key added. 3: signing key withdrawn. 0 when a key was deleted |
+| Rule | 4 | A number from the host application's own list of reasons. 0 if it gives none |
+| Approved by | 16 | A random code, or all zeros if it was automatic. Only the host application's private records say who it was |
+
+That is 35 bytes, plus the length of the name if the ledger is another one. There is no room for free text, because a deletion is never deleted and people write names into such fields.
 
 ## Why it is built this way
 

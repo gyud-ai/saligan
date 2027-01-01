@@ -89,7 +89,7 @@ In the end every change that stays on the list gets its entry. But some things a
 
 A commit in two phases over both databases would avoid the waiting list. We don't propose it. It needs a third part that finishes interrupted commits, and PostgreSQL's own documentation says that its command for this [isn't meant for use in applications](https://www.postgresql.org/docs/current/sql-prepare-transaction.html).
 
-**So the first adapters save both in one transaction.** An adapter for separate storage could come later, with a different type, so that a host application can't pick it by mistake. The waiting list would be modeled before it is built. An open question is whether a ledger's opening should say which way it was saved, because an opening can't be changed later.
+**So the first adapters save both in one transaction.** An adapter for separate storage could come later, with a different type, so that a host application can't pick it by mistake. The waiting list would be modeled before it is built. Every ledger's [opening](03-openings-and-register.md#the-opening-byte-by-byte) says which way it is saved, because an opening can't be changed later.
 
 ## The first adapters: PostgreSQL, SQLCipher and SQLite
 
@@ -98,10 +98,18 @@ These are where we start, not a limit. Any storage that meets the guarantees abo
 | | PostgreSQL | SQLite with SQLCipher | Plain SQLite |
 | --- | --- | --- | --- |
 | What it is | A database server | A database file inside the host application, encrypted | The same, without encryption |
-| Adapter | Planned first | Planned first | The same as for SQLCipher. Whether we promise support is open |
+| Adapter | Planned first | Planned first | The same as for SQLCipher. Tested, but not promised in version 0.1 |
 | Who can read the file | Whoever runs the server | Whoever has the key | **Whoever has the file** |
 
 SQLCipher is [a fork of SQLite that encrypts the database file](https://github.com/sqlcipher/sqlcipher). It behaves like SQLite when it gets no key. So we propose one adapter with the same tables for both, and the shared tests run on each.
+
+**Which versions.** We propose these for version 0.1, and an adapter is called supported only once the shared tests have passed on them:
+
+| | Versions | Why |
+| --- | --- | --- |
+| PostgreSQL | 18 and 19, each with its newest minor release | They are the two newest, and [get fixes until November 2030 and 2031](https://www.postgresql.org/support/versioning/). From 18 on, the server can be told to use [the key agreement that we require](02-names-and-checkpoints.md#protecting-the-connections) |
+| SQLCipher | 4.22.0 or a newer 4.x | It is [the newest](https://github.com/sqlcipher/sqlcipher/blob/master/CHANGELOG.md), from December 2026, and contains SQLite 3.55.0. Nothing before 4.14.0 should be used, because those lack the fix for a [rare bug that can damage a database](https://www.sqlite.org/wal.html#walresetbug) in `WAL` mode |
+| Plain SQLite | The version that comes with the adapter | The same tests run on it. We don't promise support, because anyone who gets the file can read it |
 
 - With plain SQLite, the events and their secrets can be read by anyone who gets a copy of the file. The seals then hide nothing from them.
 - Encryption doesn't make a ledger more tamper-evident. Whoever has the key can still change it.
@@ -116,8 +124,8 @@ Saligan's tables hold events and their secrets, so whoever can read the files ca
 | SQLCipher | It encrypts the whole database file | Hide anything from whoever has the key |
 | PostgreSQL | No encryption of its own files. [Its documentation](https://www.postgresql.org/docs/current/encryption-options.html) points to an encrypted disk or file system, to `pgcrypto` for single columns, and to encrypting before the data is sent | An encrypted disk protects a stolen disk, and not a system that is running |
 
-- **For the first version, the operator encrypts the disk and the backups under PostgreSQL.** Saligan can't check that, so the documentation must ask for it plainly.
-- **Later, an adapter could encrypt each event and its secret itself,** with a key kept outside the database. A copied database or backup would then show no events without the key. With a key for each event, destroying that key would also make the copies in old backups unreadable. But someone has to keep those keys safe and backed up, and a lost key loses the events.
+- **In version 0.1, Saligan doesn't encrypt events itself.** The operator encrypts the disk and the backups under PostgreSQL. Saligan can't check that, so the documentation must ask for it plainly.
+- **After that, an adapter could encrypt each event and its secret itself,** with a key kept outside the database. A copied database or backup would then show no events without the key. With a key for each event, destroying that key would also make the copies in old backups unreadable. But someone has to keep those keys safe and backed up, and a lost key loses the events.
 - **This can be added later.** The fingerprint covers the event as it was before encryption, so no format changes.
 
 ## A database of our own, later perhaps
