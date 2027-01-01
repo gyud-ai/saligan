@@ -34,6 +34,7 @@ ask-one SignsWhatFits Owners={o1} Ask=1
 # Each rule that was added because of this model switched off
 no-MarkFrozen OpenIsChecked Owners={o1} MarkFrozen=FALSE
 no-WaitClosed RecordedIsLast Owners={o1} MaxSilent=0 WaitClosed=FALSE
+no-ListsNew RecordedIsLast Shared=TRUE MaxSilent=0 MaxEntries=3 ListsNew=FALSE
 
 # A restart that uses only final rounds
 use-shown LinesOnlyGrow Owners={o1} Shared=TRUE MaxSilent=0 MaxEntries=3 Use=\"shown\"

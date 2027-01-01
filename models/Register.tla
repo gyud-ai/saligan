@@ -54,8 +54,9 @@ CONSTANTS
     FenceOld,       \* a witness that answered a new register accepts nothing more from earlier ones
     \* Rules that were added because of this model:
     MarkFrozen,     \* a line that failed the comparison says so; off: it looks like a quiet ledger's
-    WaitClosed      \* the last lines are recorded only once a round that counts shows the earlier
+    WaitClosed,     \* the last lines are recorded only once a round that counts shows the earlier
                     \* ledgers as closed
+    ListsNew        \* that round also lists the new ledger, so it isn't from before the earlier ones
 
 VARIABLES
     db,       \* the ledgers' database: [chain: each owner's ledgers, pend: names not opened yet, live: owners with an open ledger]
@@ -198,7 +199,7 @@ Save(o) ==
 \* may then record the newest lines that the answering witnesses hold, or only what that round says.
 Settles(c, now) ==
     LET lines == LastLines(c) IN
-    /\ \E x \in lines : x.name = now.name
+    /\ ListsNew => \E x \in lines : x.name = now.name
     /\ \A x \in lines : x.name \in Earlier(now) => x.st = "closed"
 Confirm(o, lines) ==
     /\ ~closedL /\ o \in db.live /\ ~IsConfirmed(Current(o))
