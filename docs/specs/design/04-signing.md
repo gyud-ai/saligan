@@ -164,6 +164,7 @@ Proposed. An auditor sees which rounds are final, but not when the server learne
 | --- | --- |
 | 3 or 4 | The 4th final round |
 | 5 or 6 | The 5th final round |
+| 7 or 8 | The 6th final round, and so on |
 
 What a ledger saves after it was read for that round, under looser, older rules, is late.
 
@@ -175,11 +176,11 @@ The count needs these rules:
 - **The last round with all four signatures from a [change of keys](02-names-and-checkpoints.md#changing-the-servers-keys) doesn't count.** The server may ask for a signature on that one much later. Leaving a round out can only move the deadline later, so it never makes an honest ledger late. We argued this by hand, and no model covers it.
 - **It never assumes that a witness accepted a request.** A request names the witness's last checkpoint, and the server uses only one that the witness has reported. Otherwise several rounds could become final while the answers are held up.
 - **After a restore, the count goes on.** The new register holds [no second round before it knows that its first is final](05-restarts.md#if-the-register-is-restored). Its first round counts, but is never the deadline. If the count ends there, the next final round is the deadline.
-- **With four or six witnesses, where [one may lie](02-names-and-checkpoints.md#witnesses), a round counts only with one signature more than a majority.** Such a witness can sign, not tell the server, and show the signature to the auditor later. With four witnesses, all four must have signed. If there are enough final rounds but too few with that signature, the tool says "not checked" and not "late". If one of the four is away for long, the count doesn't go on. With three or five witnesses, none may lie, so a majority is enough.
+- **With an even number of witnesses, where [one may lie](02-names-and-checkpoints.md#witnesses), a round counts only with one signature more than a majority.** Such a witness can sign, not tell the server, and show the signature to the auditor later. With four witnesses, all four must have signed. If there are enough final rounds but too few with that signature, the tool says "not checked" and not "late". If one of the four is away for long, the count doesn't go on. With an odd number, none may lie, because two majorities may share only one witness. So a majority is enough.
 
 The count doesn't compare clocks, and rounds don't have to carry the witnesses' signatures for it.
 
-**What supports this.** We worked out the formula by hand. Complete searches of a small [model](../../../models/README.md) found the 4th round enough with three witnesses and with four, and the 3rd too soon with three. The 4th is too soon with five. That the 5th is enough with five or six is argued by hand only. Restores were searched with three witnesses, and at most two of them. The model doesn't cover a server that hides what it knows, or a ledger that can't reach the register.
+**What supports this.** We worked out the formula by hand. Complete searches of a small [model](../../../models/README.md) found the 4th round enough with three witnesses and with four, and the 3rd too soon with three. The 4th is too soon with five. Everything for five witnesses or more is otherwise argued by hand only. Restores were searched with three witnesses, and at most two of them. The model doesn't cover a server that hides what it knows, or a ledger that can't reach the register.
 
 **It also assumes that only the server asks for signatures.** C2SP lets anyone hand a checkpoint to a witness. Say the server can't reach one witness, but somebody else can, and gives it several rounds in order. Those could all become final without the server knowing, and an honest ledger could be called late. This needs somebody who has the checkpoints and acts while the server is cut off. We have no rule against it yet.
 
