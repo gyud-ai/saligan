@@ -120,7 +120,7 @@ Without the label, a line is 53 bytes. With 10,000 ledgers and hourly rounds, th
 
 ## A change of keys
 
-Proposed, for format 32,771. What it means is in [02](02-names-and-checkpoints.md#changing-the-servers-keys). A model of key changes is being made, and may still change this.
+Proposed, for format 32,771. What it means is in [02](02-names-and-checkpoints.md#changing-the-servers-keys). The [model](../../../models/README.md) of key changes has such an entry, but not its bytes.
 
 | Field | Bytes | Value |
 | --- | --- | --- |

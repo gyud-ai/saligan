@@ -83,5 +83,6 @@ An event's contents can be deleted. Its entry stays, and the rest still checks o
 - The C2SP texts were read at their source on 28 December 2026. See [09-review.md](09-review.md).
 - Early TLA+ models of part of an earlier version of this design were searched completely at small sizes. They cover saving, several witnesses, one change of keys, restarts and copied servers. They aren't published here yet.
 - A newer [model of the register](../../../models/README.md) was searched completely at small sizes. It covers crashes, outages and restores, with three witnesses and nobody who lies.
-- Please still treat the design as unverified. No model that we have covers a dishonest server together with the register, server marks, late work, signing by people, or changes with several events.
+- Three more [models](../../../models/README.md) were searched at small sizes on 1 and 2 January 2027: a server or a witness that lies, a change of the server's keys, and the deadline for new signing rules. They are separate, so none shows how these work together.
+- Please still treat the design as unverified. No model that we have covers server marks, late work, signing by people, or changes with several events. None puts a liar, a change of keys and a crash together.
 - No fingerprint, signature, table or example in these files has been computed or run. Sizes are arithmetic.

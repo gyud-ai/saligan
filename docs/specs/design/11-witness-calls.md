@@ -32,6 +32,8 @@ The witness signs in both cases, as C2SP asks. Its state shows that the contents
 
 Contents may be sent again at any time. What is already kept stays, and a difference is refused.
 
+The same call can bring a witness a checkpoint from a [change of keys](02-names-and-checkpoints.md#changing-the-servers-keys) that it missed, with all four signatures, the entry and the proofs. The witness then moves to the new pair without signing that checkpoint. It saves it apart from the ones it signed.
+
 **A server that never sends the contents can still get signatures.** So the checking tool compares each witness's copy with the newest checkpoint that this witness signed, and names the witnesses whose contents don't reach that far.
 
 C2SP has a similar idea in [tlog-mirror](https://c2sp.org/tlog-mirror), where a signature says that the signer holds the log. We don't use it for now. Its only version is 0.1.0, and a mirror would hold the register's fingerprints but not the contents behind them.
