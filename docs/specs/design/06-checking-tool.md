@@ -95,7 +95,7 @@ The rounds' contents come from the witnesses. The new entries and the proofs com
 **What the tool saves after a check,** so that the next short one can go on from there:
 
 - the register's checkpoint, and the last line of every ledger;
-- the signing policy that each ledger follows, and the signing keys that were added and withdrawn. These carry no names, but the keys belong to people, so the file needs care. If such a key's record is deleted later, the tool deletes it here too;
+- the signing policy that each ledger follows, and the signing keys that were added and withdrawn, all as they were at that last line. The next short check reads the entries after it again, so what those changed isn't saved yet. The keys carry no names, but they belong to people, so the file needs care. If such a key's record is deleted later, the tool deletes it here too;
 - every deletion of a signing key's record: which entry recorded it, which entry it was about, and whether the key was being added or withdrawn. Later signatures [depend on it](#the-checks);
 - the results, with everything that failed or wasn't checked.
 
