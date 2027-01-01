@@ -2,7 +2,7 @@
 
 A restored backup, or a second server that takes over without the last changes, loses entries. If the same ledger went on, new entries would take the lost numbers, and witnesses would refuse it. **So the ledger is closed and a new one starts. The gap stays visible, and work goes on.**
 
-This part was modeled in TLA+ for small cases. One [model](../../../models/README.md) covers it with a register, when nobody lies. It says what it leaves out.
+This part was modeled in TLA+ for small cases. One [model](../../../models/README.md) covers it with a register, when nobody lies. Another has one restore with a server or a witness that lies. They say what they leave out.
 
 ## What the host application must provide
 
@@ -115,7 +115,9 @@ The register is a ledger, so it closes and starts again by the same rules. Its c
 
 A witness that has answered signs nothing more for the old register, so that a round that was left out can't become final later. What was taken back is final once a round of the new register is.
 
-The new register then saves its own confirmation entry, which says what it took back. Until then it holds no round and signs nothing. It doesn't have to wait for anything more, because the witnesses that answered no longer sign for the old one.
+The new register then saves its own confirmation entry, which says what it took back. Until then it holds no round and signs nothing. It doesn't have to wait for anything more before its first round, because the witnesses that answered no longer sign for the old one.
+
+**It holds no second round before it knows that the first is final** (proposed). The new register has forgotten which rounds were final, and [the count for new signing rules](04-signing.md#when-a-ledger-is-late) depends on that. The cost is that rounds stop after a restore while too few witnesses can be reached. Ledgers that are confirmed go on saving.
 
 **Why not only final rounds?** The server can't always tell which those are. With three witnesses, say 1 and 2 hold the last round, so it is final. If 1 and 3 answer, the server sees it at only one. It would drop it, and forget every ledger that it was the first to list.
 

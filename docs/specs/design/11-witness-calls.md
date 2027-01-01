@@ -1,6 +1,6 @@
 # What a Saligan witness offers
 
-**Proposed.** A Saligan witness is a [C2SP witness](https://c2sp.org/tlog-witness@v1.1.0) that also keeps the register's contents. It signs by C2SP's rules alone. The calls below are extra, and never decide whether it signs.
+**Proposed.** A Saligan witness is a [C2SP witness](https://c2sp.org/tlog-witness@v1.1.0) that also keeps the register's contents. It signs by C2SP's rules alone. The calls below are extra. Missing contents never stop it from signing, and a register that was [closed](#closing-an-old-register) is one that it no longer knows.
 
 They are needed for three things that C2SP's calls have no place for: to hand over the contents, to say what the witness holds, and to close an old register after a restore.
 
@@ -31,6 +31,8 @@ Whoever runs the witness decides who may read the contents. They show how many l
 The witness signs in both cases, as C2SP asks. Its state shows that the contents are missing. The server then sends them again, and the witness checks them against the checkpoint that it already accepted.
 
 Contents may be sent again at any time. What is already kept stays, and a difference is refused.
+
+**After a [change of keys](02-names-and-checkpoints.md#changing-the-servers-keys) that the witness missed,** this call brings it the entry that names the new pair, with the proof. The checkpoint that goes with it comes through `add-checkpoint`, like any other, and the witness signs it.
 
 **A server that never sends the contents can still get signatures.** So the checking tool compares each witness's copy with the newest checkpoint that this witness signed, and names the witnesses whose contents don't reach that far.
 

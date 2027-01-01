@@ -142,12 +142,7 @@ The register holds the official policy. Every ledger holds a full copy, so an au
 3. Each ledger adds an entry with a full copy. The new rules apply from its next entry.
 
 - **Who may change it.** Each version lists the approvers' keys and how many must sign. We suggest two of three. Then a dishonest server can't loosen the rules by itself. Approvers' keys should belong to a role and not a person, because they are never deleted.
-- **How late a ledger may be.** We suggest about two more final rounds after the first one that covers the version. Entries saved after that under looser, older rules are late. Exactly how to count is [still open](09-review.md#open), and needs a model first. Whatever we choose has to meet these conditions:
-  - A ledger isn't late because witnesses couldn't be reached, or because one signed an old round late.
-  - An entry isn't late if it was saved before the ledger could have adopted the version.
-  - The server can't keep the count from finishing while rounds go on becoming final. What we propose for restarts, below, doesn't meet this yet.
-  - The result doesn't depend on comparing different witnesses' clocks, unless we can say how far apart they may be.
-  - Where the evidence doesn't settle it, the tool says "not checked".
+- **How late a ledger may be.** That is counted in final rounds, as [described below](#when-a-ledger-is-late).
 - **How an operator could delay new rules.** While witnesses are kept away, no round is final, and the old rules go on. The tool can't tell this from an honest failure. So it shows how many rounds passed before the version was covered by a final one, and the witnesses' own times on the final rounds before and after. An operator could also never record a version that was approved. Only the approvers can notice that, so they should ask for a receipt from a final round that covers it.
 - **One ledger may be stricter, never looser.** It can turn signing on by itself only if the shared policy allows at least one type of signature. Otherwise nobody could sign, and every such event would be refused.
 - **Without a register,** each ledger still has its copy. But a ledger that was left behind shows only when someone compares ledgers.
@@ -156,8 +151,40 @@ The register holds the official policy. Every ledger holds a full copy, so an au
 
 - Before it opens, it takes the newest approved policy from [the round that it takes back](05-restarts.md#if-the-register-is-restored) or from the ledgers' copies, and repeats it in its opening.
 - If it can reach neither, we propose that it opens with the newest one it has, shows as "not yet confirmed", and issues no new version until enough witnesses have answered.
-- We propose that the limit starts again from its first final round. Events that were already late stay late. But repeated restarts could then keep putting the limit off. Whether the count can carry on across a restart is part of the same open question. Until then, the tool should at least show how many restarts there were since the policy was approved.
+- The count toward the limit goes on, with [two more rules](#when-a-ledger-is-late). Events that were already late stay late.
 - Two different policies with one version number are a failure.
+
+### When a ledger is late
+
+Proposed. An auditor sees which rounds are final, but not when the server learned it. So the checking tool counts final rounds, and the count has to leave the server enough time to know.
+
+**The deadline is the Nth final round that covers the new version and counts.** The rules below say which ones don't count. N is the number of witnesses, less a majority, plus three:
+
+| Witnesses | Deadline |
+| --- | --- |
+| 3 or 4 | The 4th final round |
+| 5 or 6 | The 5th final round |
+| 7 or 8 | The 6th final round, and so on |
+
+What a ledger saves after it was read for that round, under looser, older rules, is late.
+
+**Why not sooner?** With three witnesses, three rounds can each be final while the server knows it of none, because the last answers haven't arrived. Then a ledger that did nothing wrong would be called late.
+
+The count needs these rules:
+
+- **The server asks for signatures on its newest round only,** except for a witness that missed a change of keys.
+- **The last round with all four signatures from a [change of keys](02-names-and-checkpoints.md#changing-the-servers-keys) doesn't count.** The server may ask for a signature on that one much later. Leaving a round out can only move the deadline later, so it never makes an honest ledger late. We argued this by hand, and no model covers it.
+- **It never assumes that a witness accepted a request.** A request names the witness's last checkpoint, and the server uses only one that the witness has reported. Otherwise several rounds could become final while the answers are held up.
+- **After a restore, the count goes on.** The new register holds [no second round before it knows that its first is final](05-restarts.md#if-the-register-is-restored). Its first round counts, but is never the deadline. If the count ends there, the next round that counts is the deadline.
+- **With an even number of witnesses, where [one may lie](02-names-and-checkpoints.md#witnesses), a round counts only with one signature more than a majority.** Such a witness can sign, not tell the server, and show the signature to the auditor later. With four witnesses, all four must have signed. If there are enough final rounds but too few with that signature, the tool says "not checked" and not "late". If one of the four is away for long, the count doesn't go on. With an odd number, none may lie, because two majorities may share only one witness. So a majority is enough.
+
+The count doesn't compare clocks, and rounds don't have to carry the witnesses' signatures for it.
+
+**What supports this.** We worked out the formula by hand. Complete searches of a small [model](../../../models/README.md) found the 4th round enough with three witnesses and with four, and the 3rd too soon with three. The 4th is too soon with five. Everything for five witnesses or more is otherwise argued by hand only. Restores were searched with three witnesses, and at most two of them. The model doesn't cover a server that hides what it knows, or a ledger that can't reach the register.
+
+**It also assumes that only the server asks for signatures.** C2SP lets anyone hand a checkpoint to a witness. Say the server can't reach one witness, but somebody else can, and gives it several rounds in order. Those could all become final without the server knowing, and an honest ledger could be called late. This needs somebody who has the checkpoints and acts while the server is cut off. We have no rule against it yet.
+
+**What is still open.** A register that is restored after every single round never reaches a deadline. Nor does one whose keys are changed in every round, because those rounds don't count. The rounds show each restore and each change, and the tool should list them. Whether it should also say more than "not checked" [isn't decided](09-review.md#open).
 
 ## What a signature doesn't show
 

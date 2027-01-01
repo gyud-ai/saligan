@@ -55,16 +55,18 @@ These questions were open. Each now has an answer in the design, **but none is d
 | What follows after a ledger is marked failed? | A person looks. Then every ledger in that database starts again, also after a false alarm | [03](03-openings-and-register.md#the-register) |
 | How does an unconfirmed ledger appear in a round? | With a state of its own and its old size | [03](03-openings-and-register.md#the-registers-own-events) |
 | What does a single ledger without a register wait for? | For more than half of the witnesses to answer, like a register | [05](05-restarts.md#confirmed-later) |
+| What does the server keep from a change of keys? | Two checkpoints with all four signatures: the first final one, and the last one | [02](02-names-and-checkpoints.md#changing-the-servers-keys) |
+| When is a ledger late with new signing rules? | Once it was read for the 4th final round that covers them, with three or four witnesses, or the 5th with five or six, and so on. What it saves after that under looser, older rules is late. With an even number of witnesses, a round counts only with one signature more than a majority. The last round from a change of keys doesn't count, and the first round after a restore is never the deadline. A register that starts again holds no second round before its first is final | [04](04-signing.md#when-a-ledger-is-late) |
+| Should rounds carry the witnesses' signatures? | No. The count doesn't need them, and three ML-DSA-44 signatures in hourly rounds would add about 64 MB a year | [04](04-signing.md#when-a-ledger-is-late) |
 
 ## Open
 
 1. **Who the first witnesses will be.** At least three are needed. We suggest four, run by different organizations that the operator doesn't control.
 2. **When an outside expert reviews the design,** and who that is. It has to happen before the formats are frozen.
-3. **How to count the final rounds that a ledger has for adopting new signing rules.** [04](04-signing.md#one-policy-for-all-ledgers) lists what the count has to get right. It needs a model first, and the model has to include repeated restarts of the register.
-4. **Whether each round should carry the witnesses' signatures that made an earlier round final.** An auditor could then see in the register itself which rounds were final, and the count in 3 might not need the witnesses' clocks. With three ML-DSA-44 signatures and hourly rounds, that adds about 64 MB a year. We propose to leave it out unless the model for 3 shows that it's needed. It changes what a round holds, so it has to be settled before the formats are frozen.
-5. **Whether the rules for changing keys hold** when a server or a witness lies. That needs a model too.
-6. **What a new register takes back after the server's keys were stolen,** or after a witness was given [a false checkpoint](02-names-and-checkpoints.md#if-a-witness-holds-a-false-checkpoint).
-7. **What comes after version 0.1:** signing while offline, one register over several databases, a host application that often has no connection, outside timestamps, and encryption by an adapter.
+3. **What the tool says if the deadline for new signing rules never comes,** because the register is restored, or its keys are changed, in every round. And what to do if [somebody other than the server](04-signing.md#when-a-ledger-is-late) hands rounds to a witness.
+4. **Whether a change of keys holds together with a restore,** or with the count for new signing rules. The models cover each alone.
+5. **What a new register takes back after the server's keys were stolen,** or after a witness was given [a false checkpoint](02-names-and-checkpoints.md#if-a-witness-holds-a-false-checkpoint).
+6. **What comes after version 0.1:** signing while offline, one register over several databases, a host application that often has no connection, outside timestamps, and encryption by an adapter.
 
 ## Hard to change later
 
