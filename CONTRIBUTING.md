@@ -4,7 +4,7 @@ Thank you for helping. Anyone may suggest a change. The maintainers, listed in [
 
 ## Where things stand
 
-Saligan is still being designed. The Rust project is set up, but has no features yet. For now, only maintainers can open pull requests, and issues are the best way to help. We'll open pull requests to everyone once the code is stable. The steps below describe how it will work then.
+Saligan is still being designed. There is only a little code. For now, only maintainers can open pull requests, and issues are the best way to help. We'll open pull requests to everyone once the code is stable. The steps below describe how it will work then.
 
 Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md).
 
