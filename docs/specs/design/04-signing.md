@@ -79,12 +79,12 @@ An operator could still register a false key for Ana. So Ana should get proof of
 
 The register holds the official policy. Every ledger holds a full copy, so an auditor with one ledger can check it alone.
 
-1. The register records the new version, with its approvals and the round from which it applies.
+1. The register records the new version, with its approvals and the round from which it applies. That is always the next round after the entry, so the server can't put new rules off by naming a later one.
 2. A ledger may adopt it once a round that covers it counts. So a restore can't leave ledgers following a version that was lost.
 3. Each ledger adds an entry with a full copy. The new rules apply from its next entry.
 
 - **Who may change it.** Each version lists the approvers' keys and how many must sign. We suggest two of three. Then a dishonest server can't loosen the rules by itself. Approvers' keys should belong to a role and not a person, because they are never deleted.
-- **How late a ledger may be.** We suggest two rounds. Events saved after that under looser, older rules are reported as late.
+- **How late a ledger may be.** We suggest two rounds, counted from the round from which the version applies. Events saved after that under looser, older rules are reported as late.
 - **One ledger may be stricter, never looser.** It can turn signing on by itself only if the shared policy allows at least one type of signature. Otherwise nobody could sign, and every such event would be refused.
 - **Without a register,** each ledger still has its copy. But a ledger that was left behind shows only when someone compares ledgers.
 

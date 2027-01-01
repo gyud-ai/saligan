@@ -29,7 +29,7 @@ What has to be true once this is built:
 - One set of tests, written against the port, passes on real PostgreSQL and SQLite databases.
 - The same made-up events, times, names and secrets give the same fingerprints on both.
 
-There is no TLA+ model of the port. The models cover the rules, and the shared tests cover the adapters.
+There is no TLA+ model of the port. Models of the rules are planned. The earlier ones cover only part of an older design, and aren't published yet. The shared tests will cover the adapters.
 
 What it costs, and what could go wrong:
 

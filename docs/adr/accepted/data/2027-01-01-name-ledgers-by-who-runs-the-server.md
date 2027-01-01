@@ -19,7 +19,7 @@ The rest of the name is random codes. Their form is a proposed detail, in the [d
 
 ## Alternatives considered
 
-- **The domain of the customer that the ledger is about.** It would show at a glance whose ledger it is. But every witness would learn who the customers are, how many entries each one makes and when its server was restored. Saligan promises that witnesses learn no names.
+- **The domain of the customer that the ledger is about.** It would show at a glance whose ledger it is. But every witness would learn who the customers are, how many entries each one makes and when its server was restored. Saligan promises that witnesses don't learn a customer's name, unless that customer runs the server.
 
 ## Consequences
 
@@ -34,4 +34,4 @@ What it costs, and what could go wrong:
 
 - **A domain can change hands.** Old ledgers keep their names and can still be checked. The signing keys show who signed, and the domain doesn't.
 - **A host application can still supply a customer's domain by mistake,** and that can't be undone for entries already made.
-- **Witnesses still learn who runs the server.**
+- **Witnesses still learn who runs the server.** If a customer runs it, they learn that customer's domain, which can show who the customer is.

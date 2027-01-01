@@ -85,7 +85,7 @@ Each signature covers `saligan/policy/v1`, a zero byte and the new policy's byte
 | --- | --- |
 | Ledger registered (32,773) | The ledger's number (8), its name (1 + its length), the owner's tag (32) |
 | Round (32,774) | The round's number (8), how many ledgers there are (8), one hash over all their lines (32) |
-| Signing policy version (32,777) | Layout version (2), policy (4 + its length), approvals (4 + their length), the round from which it applies (8) |
+| Signing policy version (32,777) | Layout version (2), policy (4 + its length), approvals (4 + their length), the round from which it applies (8), which must be the next round after this entry |
 
 In an ordinary ledger, **signing policy adopted** (32,778) holds a layout version (2), the policy (4 + its length), approvals (4 + their length) and stricter rules (2 + 2 each).
 

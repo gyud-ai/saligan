@@ -58,7 +58,7 @@ What C2SP says, and how we follow it:
 
 Choices that C2SP leaves to us:
 
-1. **Both of the server's signatures MUST be there and valid.** C2SP asks for one. ML-DSA-44 is meant to protect against quantum computers, and Ed25519 against a flaw in the newer kind.
+1. **The checking tool MUST accept a checkpoint only if both of the server's signatures are there and valid.** C2SP asks for one, and a witness follows C2SP. ML-DSA-44 is meant to protect against quantum computers, and Ed25519 against a flaw in the newer kind.
 2. A checkpoint signature with a time of 0 is refused. C2SP uses 0 for signatures on a part of the tree.
 3. The two keys sign nothing but checkpoints.
 4. The Ed25519 line is written first. Readers accept any order.
@@ -69,6 +69,8 @@ FIPS 204 lets a signer add a context string, and the C2SP text doesn't mention o
 
 A witness signs a checkpoint only if it extends the last one it accepted under that name. It checks and saves in one step, before it answers. The protocol is C2SP's [tlog-witness](https://c2sp.org/tlog-witness@v1.1.0).
 
+As C2SP says, one valid signature from a key that the witness trusts is enough, and a wrong one from such a key is a refusal. So if one kind of signature is broken, a witness could sign a false checkpoint. The checking tool would still refuse it, because it needs both.
+
 With a register, witnesses watch the register and not every ledger. There are two kinds:
 
 | Kind | What it checks | What it keeps |
@@ -76,7 +78,7 @@ With a register, witnesses watch the register and not every ledger. There are tw
 | Standard witness | That the register only grew | The latest checkpoint |
 | Saligan witness | Also that every ledger in the round only grew | Every checkpoint, and the register's contents |
 
-A checkpoint **counts** once enough witnesses hold it. The proposal is four independent witnesses, of which three must sign.
+A checkpoint **counts** once it has both of the server's signatures and enough witnesses hold it. The proposal is four independent witnesses, of which three must sign.
 
 For *W* witnesses, of which *f* may lie, *Need* must sign, and *Ask* must answer before the server signs:
 
@@ -112,8 +114,8 @@ It hides what is sent, and it changes no fingerprint, checkpoint or other format
 2. From then on the server signs with both pairs.
 3. The old pair is destroyed once *Need* witnesses have moved to the new one.
 
-Signatures count as a pair: a reader needs both signatures of one pair that it trusts, and never one from each pair. It ignores a pair that it doesn't know. If it knows both pairs, all four must be right.
+Signatures count as a pair: the checking tool needs both signatures of one pair that it trusts, and never one from each pair. It ignores a pair that it doesn't know. If it knows both pairs, all four must be right.
 
-A witness moves when it accepts a checkpoint that covers that entry and is signed with both pairs. A witness that only follows the standard can't read the entry, so whoever runs it changes the keys by hand.
+A Saligan witness moves when it accepts a checkpoint that covers that entry and has all four signatures. One valid signature is enough to sign a checkpoint, but not to change the keys. A witness that only follows the standard can't read the entry, so whoever runs it changes the keys by hand.
 
 **If the old pair was stolen first,** this isn't enough, because the thief can sign too. A person then gives each witness the new pair by another way, and every ledger starts again. No model covers that new start.

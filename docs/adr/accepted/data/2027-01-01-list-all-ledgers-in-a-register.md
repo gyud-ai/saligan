@@ -41,4 +41,4 @@ What it costs, and what could go wrong:
 - **It can't show a ledger that was never registered.**
 - **It doesn't protect what came after the last state that witnesses signed.**
 - **The whole set could be replaced, register included,** unless the people who rely on it get the register's name and keys at the start.
-- **Anyone who reads the register learns how many ledgers there are** and how fast they grow, though not whose they are.
+- **Anyone who reads the register learns how many ledgers there are** and how fast they grow, though not whose they are. The exception is a customer that runs the server, because the ledgers' names start with that customer's domain.
