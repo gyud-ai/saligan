@@ -1,6 +1,6 @@
 # What a Saligan witness offers
 
-**Proposed.** A Saligan witness is a [C2SP witness](https://c2sp.org/tlog-witness@v1.1.0) that also keeps the register's contents. It signs by C2SP's rules, with [one exception](#handing-over-contents) after a change of keys that it missed. The calls below are extra. Missing contents never stop it from signing, but [closing a register](#closing-an-old-register) does.
+**Proposed.** A Saligan witness is a [C2SP witness](https://c2sp.org/tlog-witness@v1.1.0) that also keeps the register's contents. It signs by C2SP's rules alone. The calls below are extra. Missing contents never stop it from signing, and a register that was [closed](#closing-an-old-register) is one that it no longer knows.
 
 They are needed for three things that C2SP's calls have no place for: to hand over the contents, to say what the witness holds, and to close an old register after a restore.
 
@@ -32,12 +32,7 @@ The witness signs in both cases, as C2SP asks. Its state shows that the contents
 
 Contents may be sent again at any time. What is already kept stays, and a difference is refused.
 
-The same call can bring a witness a checkpoint from a [change of keys](02-names-and-checkpoints.md#changing-the-servers-keys) that it missed, with all four signatures, the entry and the proofs. The witness then moves to the new pair without signing that checkpoint. While the register isn't [closed](#closing-an-old-register), **the checkpoint still counts as accepted:**
-
-- The witness saves it as its newest one, and the size in its [state](#the-state) moves to it.
-- Whatever comes next, including a checkpoint from a later change of keys, has to extend it.
-- **This is the exception to C2SP's rules.** C2SP compares the old size in a request with the last checkpoint that the witness *signed*. Here the witness compares it with the last one that it *accepted*, and gives that size if it refuses. An implementation that builds on a standard witness has to change this.
-- To the server it looks the same as if the witness had signed and the answer was lost. The server doesn't ask for that signature again.
+**After a [change of keys](02-names-and-checkpoints.md#changing-the-servers-keys) that the witness missed,** this call brings it the entry that names the new pair, with the proof. The checkpoint that goes with it comes through `add-checkpoint`, like any other, and the witness signs it.
 
 **A server that never sends the contents can still get signatures.** So the checking tool compares each witness's copy with the newest checkpoint that this witness signed, and names the witnesses whose contents don't reach that far.
 

@@ -122,7 +122,7 @@ It matters because a witness that the operator controls is one that may lie. Wit
 
 **A public blockchain as an extra copy.** A host application may add an adapter that posts the register's fingerprint to one. That gives a dated copy that the operator can't quietly change. It doesn't count as a witness, because a blockchain doesn't check that the register only grew. Each post is public for good, and shows when the register was active. This is optional, and not planned for the first release.
 
-**Before the server signs,** it asks the witnesses what they hold. It signs only if its ledger extends that. If not, it signs nothing and alerts a person. If the witnesses can't be reached, only the checkpoint waits. Saving goes on, and so do the rounds. Once the witnesses are back, the server sends them the contents of the rounds in between, and then only the newest checkpoint. It asks for an older one only when a witness missed a [change of keys](#changing-the-servers-keys), and that one is final already. A request that was held up on the way can still make an older round final later. The limit for new signing rules [allows for that](04-signing.md#when-a-ledger-is-late), but only because the server asks for its newest checkpoint alone.
+**Before the server signs,** it asks the witnesses what they hold. It signs only if its ledger extends that. If not, it signs nothing and alerts a person. If the witnesses can't be reached, only the checkpoint waits. Saving goes on, and so do the rounds. Once the witnesses are back, the server sends them the contents of the rounds in between, and then only the newest checkpoint. It asks for an older one only when a witness missed a [change of keys](#changing-the-servers-keys). A request that was held up on the way can still make an older round final later. The limit for new signing rules [allows for that](04-signing.md#when-a-ledger-is-late), but only because the server asks for its newest checkpoint alone, and the one from a change of keys doesn't count.
 
 ## Protecting the connections
 
@@ -162,16 +162,16 @@ Signatures count as a pair: the checking tool needs both signatures of one pair 
 
 A Saligan witness moves when it accepts a checkpoint that covers that entry and has all four signatures. One valid signature is enough to sign a checkpoint, but not to change the keys. A witness that only follows the standard can't read the entry, so whoever runs it changes the keys by hand.
 
-**A witness that was away during the change** catches up by the same rule. It can't check a checkpoint that has only the new pair, so the server first sends it one that it saved during the change, with all four signatures. With it go the entry that names the new pair, and the proofs that the checkpoint contains that entry and extends the last one this witness accepted. The witness checks all of it, moves to the new pair, and then takes the newest checkpoint. If it already signed a later checkpoint with the old key but never got the entry, the server sends the entry with a proof for that checkpoint instead, and any of the four signatures that the witness doesn't have. If it missed several changes, it goes through them one at a time, in order.
+**A witness that was away during the change** catches up by the same rule. It can't check a checkpoint that has only the new pair, so the server first sends it the last one from the change, with all four signatures. With it go the entry that names the new pair, and the proofs that the checkpoint contains that entry and extends the last one this witness accepted. The witness checks all of it, moves to the new pair, and then takes the newest checkpoint. If it already signed a later checkpoint with the old key but never got the entry, the server sends the entry with a proof for that checkpoint instead, and any of the four signatures that the witness doesn't have. If it missed several changes, it goes through them one at a time, in order.
 
 **So the server keeps two checkpoints from every change** (proposed), each with all four signatures:
 
-- **The first one that is final,** for the checking tool, and for witnesses that hold nothing newer.
-- **The last one before the old pair is destroyed,** final or not. A witness may have signed a later checkpoint with the old key without getting the entry. The first one is then too old for it, and the signatures that it misses could be gone with the old pair.
+- **The first one that is final,** for the checking tool.
+- **The last one before the old pair is destroyed,** final or not, for witnesses that were away. A witness may have signed a later checkpoint than the first one with the old key, without getting the entry. The first one is then too old for it, and the signatures that it misses could be gone with the old pair.
 
 In the [model](../../../models/README.md) of key changes, a promise breaks if the server keeps only one of the two.
 
-The last one may not be final yet. If a witness signed it much later, it could become final long after it was made, and [the count for new signing rules](04-signing.md#when-a-ledger-is-late) doesn't allow for that. So the server sends that one through the [`contents` call](11-witness-calls.md#handing-over-contents). The witness checks it by the same rules and moves to the new pair, but doesn't sign it. It does count as accepted, so the next checkpoint has to extend it. No model has key changes and this count together.
+A witness that was away signs the last one when it catches up, as C2SP asks. So that checkpoint can become final long after it was made. [The count for new signing rules](04-signing.md#when-a-ledger-is-late) therefore leaves it out. No model has key changes and this count together.
 
 **If the old pair was stolen first,** this isn't enough, because the thief can sign too. A person then gives each witness the new pair by another way, and every ledger starts again. No model covers that new start.
 
