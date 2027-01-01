@@ -87,7 +87,7 @@ The register holds the official policy. Every ledger holds a full copy, so an au
 - **How late a ledger may be.** We suggest about two more final rounds after the first one that covers the version. Entries saved after that under looser, older rules are late. Exactly how to count is [still open](09-review.md#open), and needs a model first. Whatever we choose has to meet these conditions:
   - A ledger isn't late because witnesses couldn't be reached, or because one signed an old round late.
   - An entry isn't late if it was saved before the ledger could have adopted the version.
-  - The server can't keep the count from finishing while rounds go on becoming final.
+  - The server can't keep the count from finishing while rounds go on becoming final. What we propose for restarts, below, doesn't meet this yet.
   - The result doesn't depend on comparing different witnesses' clocks, unless we can say how far apart they may be.
   - Where the evidence doesn't settle it, the tool says "not checked".
 - **How an operator could delay new rules.** While witnesses are kept away, no round is final, and the old rules go on. The tool can't tell this from an honest failure. So it shows how many rounds passed before the version was covered by a final one, and the witnesses' own times on the final rounds before and after. An operator could also never record a version that was approved. Only the approvers can notice that, so they should ask for a receipt from a final round that covers it.
@@ -98,7 +98,7 @@ The register holds the official policy. Every ledger holds a full copy, so an au
 
 - Before it opens, it takes the newest approved policy from [the round that it takes back](05-restarts.md#if-the-register-is-restored) or from the ledgers' copies, and repeats it in its opening.
 - If it can reach neither, we propose that it opens with the newest one it has, shows as "not yet confirmed", and issues no new version until enough witnesses have answered.
-- The limit starts again from its first final round. Events that were already late stay late. Repeated restarts could keep putting the limit off, so the tool should show how many there were since the policy was approved.
+- We propose that the limit starts again from its first final round. Events that were already late stay late. But repeated restarts could then keep putting the limit off. Whether the count can carry on across a restart is part of the same open question. Until then, the tool should at least show how many restarts there were since the policy was approved.
 - Two different policies with one version number are a failure.
 
 ## What a signature doesn't show
