@@ -94,10 +94,14 @@ The rounds' contents come from the witnesses. The new entries and the proofs com
 
 **What the tool saves after a check,** so that the next short one can go on from there:
 
-- the register's checkpoint, and the last line of every ledger;
+- the register's checkpoint, and the pair of server keys in use there;
+- for every ledger: its number, its name and its last line, because a line has only the number and an export only the name;
+- which earlier ledgers each opening and confirmation named, how far they said those had got, and which ledgers still wait for their confirmation;
 - the signing policy that each ledger follows, its own [stricter rules](04-signing.md#one-policy-for-all-ledgers), and the signing keys that were added and withdrawn, all as they were at that last line. The next short check reads the entries after it again, so what those changed isn't saved yet. The keys carry no names, but they belong to people, so the file needs care. If such a key's record is deleted later, the tool deletes it here too;
 - every deletion of a signing key's record: which entry recorded it, which entry it was about, and whether the key was being added or withdrawn. Later signatures [depend on it](#the-checks);
 - the results, with everything that failed or wasn't checked.
+
+**If a short check needs something from an older entry that isn't saved,** the result is "not checked", and a full check settles it. The tool never guesses.
 
 It doesn't save idempotency keys. So a short check finds repeats among the new entries only, and says "not checked" for a repeat of an older one. A full check covers them all.
 
