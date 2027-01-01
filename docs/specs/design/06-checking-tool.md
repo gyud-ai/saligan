@@ -35,11 +35,21 @@ Each result comes with the numbers of the entries it covers.
 | Witnesses | No round or checkpoint that was given is [final](02-names-and-checkpoints.md#witnesses) | The list names no witnesses, or the entries come after the last final one |
 | Growth | Two rounds or checkpoints of one ledger contradict each other. Every round is compared, not only the first and last, and also those that aren't final | There is only one |
 | Set | A number or line is missing in the register, or a ledger isn't the one registered | There is no register, or it wasn't given |
-| Restarts | Another ledger of the family that witnesses hold or the list names isn't named by any entry, or a size or root is wrong | The witnesses' other ledgers, or the list, weren't given |
+| Restarts | Another ledger of the family that any witness holds isn't named by any entry, or a size or root is wrong | The witnesses' other ledgers, or the list, weren't given. Or a name is only on the list, and no entry names it and no witness holds it. The tool shows the name |
 | Confirmed | A checkpoint covers no confirmation where one was needed | The ledger isn't confirmed yet. The tool says since when |
 | Repeats | One idempotency key was used for two changes in ledgers of one family that are both still there | The key was deleted |
-| People's signatures | Signing was on and a signature is missing, wrong, for another change, by an unknown key, or by a key that was withdrawn in an earlier entry. Or signing was off and there is one | Signing was off and there is none, the signature's type is unknown to the tool, or there is a signature but another event of the same change was deleted |
+| People's signatures | Signing was on and a signature is missing, wrong, for another change, by an unknown key, or by a key that was withdrawn in an earlier entry. Or signing was off and there is one | Signing was off and there is none, the signature's type is unknown to the tool, or there is a signature but another event of the same change was deleted. Or a deleted key record could explain the result, as described below |
 | Signing policy | A copy differs from the register's, a version lacks approvals, a version names any round but the next one after its entry, or a ledger was late in adopting stricter rules, counted in final rounds | The register wasn't given. The ledger's own copy is still used |
+
+**A name that is only on the outside list** may belong to a ledger that was never opened, because the name is written there first. It may also belong to one that was lost before any witness saw it. The tool can't tell which, so it doesn't call that a failure.
+
+**When a signing key's record was deleted,** the deletion says whether the key was being added or withdrawn.
+
+- If it was added, a later signature by a key that the tool doesn't know is "not checked" and not "failed".
+- If it was withdrawn, later signatures that would otherwise pass are "not checked", because their key may be the one that was withdrawn.
+- A signature that is missing or wrong still fails.
+
+A dishonest server could delete such a record to turn a failure into "not checked". So the tool always names the deletion next to each result that it changed.
 
 An entry without an idempotency key passes only if its contents are one of Saligan's own events that have none. If a deletion says that the key was deleted, the entry shows as "contents deleted", and its place in the tree is still checked.
 

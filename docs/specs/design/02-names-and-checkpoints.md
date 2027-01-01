@@ -69,7 +69,7 @@ FIPS 204 lets a signer add a context string, and the C2SP text doesn't mention o
 
 A witness signs a checkpoint only if it extends the last one it accepted under that name. It checks and saves in one step, before it answers. The protocol is C2SP's [tlog-witness](https://c2sp.org/tlog-witness@v1.1.0).
 
-As C2SP says, one valid signature from a key that the witness trusts is enough, and a wrong one from such a key is a refusal. So if one kind of signature is broken, a witness could sign a false checkpoint. The checking tool would still refuse it, because it needs both.
+As C2SP says, one valid signature from a key that the witness trusts is enough, and a wrong one from such a key is a refusal. So if one kind of signature is broken, a witness could sign a false checkpoint. The checking tool would still refuse it, because it needs both. See [below](#if-a-witness-holds-a-false-checkpoint) for what happens next.
 
 With a register, witnesses watch the register and not every ledger. There are two kinds:
 
@@ -138,3 +138,18 @@ A Saligan witness moves when it accepts a checkpoint that covers that entry and 
 **A witness that was away during the change** catches up by the same rule. It can't check a checkpoint that has only the new pair, so the server first sends it one that it saved during the change, with all four signatures. With it go the entry that names the new pair, and the proofs that the checkpoint contains that entry and extends the last one this witness accepted. The witness checks all of it, moves to the new pair, and then takes the newest checkpoint. If it missed several changes, it goes through them one at a time, in order. So the server keeps the first final checkpoint with all four signatures from every change.
 
 **If the old pair was stolen first,** this isn't enough, because the thief can sign too. A person then gives each witness the new pair by another way, and every ledger starts again. No model covers that new start.
+
+## If a witness holds a false checkpoint
+
+A witness can hold a checkpoint that contradicts the real register. It then refuses the real ones, because they don't extend it. Somebody must have stolen a key or broken a kind of signature, or the server itself signed two histories.
+
+Nobody clears the witness. Its false checkpoint is evidence, and if a person could remove it, an operator could ask for that too. Instead:
+
+1. The server signs nothing more, and alerts a person.
+2. The witness keeps the false checkpoint, and gives it to anyone who checks.
+3. A person gives every witness the new pair of keys by another way, as after a theft.
+4. Every ledger starts again under a new name, the register included. The openings give the reason "the signing keys were stolen".
+
+**What the old records are still worth.** With only one key stolen, no false round can become [final](#witnesses), so the final rounds still stand. With both stolen, rounds after the theft may be false even if they are final.
+
+If a kind of signature is broken, new keys of that kind don't help. Saligan then needs a new kind first. What the new register takes back from the old one is an [open question](09-review.md#open). No model covers these steps.
