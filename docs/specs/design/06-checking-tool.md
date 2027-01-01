@@ -33,7 +33,7 @@ Each result comes with the numbers of the entries it covers.
 | Root | The entries don't give the hash in a round or checkpoint | No witness's copy was given, or the entries come after the last one |
 | Server's signatures | Either of the two is missing or wrong, or is from the wrong pair of keys | Its keys aren't on the list |
 | Witnesses | No round or checkpoint that was given is [final](02-names-and-checkpoints.md#witnesses) | The list names no witnesses, or the entries come after the last final one |
-| Growth | Two rounds or checkpoints of one ledger contradict each other. Every round is compared, not only the first and last, and also those that aren't final | There is only one, or a proof or a round's contents weren't given |
+| Growth | Two rounds or checkpoints of one ledger contradict each other, or a round marks the ledger as failed. Every round is compared, not only the first and last, and also those that aren't final | There is only one, or a proof or a round's contents weren't given |
 | Set | A number or line is missing in the register, or a ledger isn't the one registered | There is no register, or it wasn't given |
 | Restarts | Another ledger of the family that any witness holds isn't named by any entry, or a size or root is wrong | The witnesses' other ledgers, or the list, weren't given. Or a name is only on the list, and no entry names it and no witness holds it. The tool shows the name |
 | Confirmed | A checkpoint covers no confirmation where one was needed | The ledger isn't confirmed yet. The tool says since when |
@@ -77,7 +77,7 @@ There are two kinds of check:
 - **The first check is always a full one,** and so is the first after the register starts again. A full check is also needed now and then, because a short one doesn't read old entries again. How often isn't settled.
 - **Looking only at the latest checkpoint isn't enough.** A ledger could shrink in one round and grow back in a later one. So every round since the last check is compared with the one before it.
 - **A proof that a ledger only grew is small.** It takes a few dozen hashes at most, even for a ledger with millions of entries. If nothing changed in a ledger, its size and hash are the same and no proof is needed.
-- **A ledger fails** if it got smaller, if its hash changed while its size didn't, or if a proof is wrong. If a proof is missing, the result is "not checked", and the tool names the ledger and the rounds. An operator who hides something may simply not give the proof, so that needs an answer.
+- **A ledger fails** if a round marks it as failed, if it got smaller, if its hash changed while its size didn't, or if a proof is wrong. If a proof is missing, the result is "not checked", and the tool names the ledger and the rounds. An operator who hides something may simply not give the proof, so that needs an answer.
 - **The checker keeps its saved checkpoint and results** where the operator can't change them. Otherwise the next check could start from a false one.
 
 The rounds' contents come from the witnesses. The new entries and the proofs come from the operator, and don't have to be trusted, because they are checked against the rounds. Some checks, such as those for repeats and for people's signatures, also need facts from older entries. What the tool saves for them, and how the operator gives out only the new part of an export, isn't settled.

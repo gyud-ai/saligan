@@ -45,6 +45,7 @@ Everything else in these files is a proposal, including the details of those dec
 22. Whether a restored register may take back a round that isn't final, as we propose, and what a person does when that round has only one of the server's two signatures.
 23. How the register's contents reach the witnesses, and how a witness says that it doesn't have them.
 24. How often to run the checking tool, and how often in full. We suggest a short check once a day. Also what the tool saves between checks, and how an operator gives out only what is new.
+25. What follows after a round marks a ledger as failed: whether it always has to start again, and what happens after a false alarm.
 
 ## Hard to change later
 

@@ -118,7 +118,7 @@ CREATE TABLE saligan.round_line (
     ledger_number  bigint   NOT NULL CHECK (ledger_number > 0),
     size           bigint   NOT NULL CHECK (size >= 0),
     root           bytea    NOT NULL CHECK (octet_length(root) = 32),
-    state          smallint NOT NULL CHECK (state IN (1, 2, 3)),  -- open, closed, not heard from
+    state          smallint NOT NULL CHECK (state IN (1, 2, 3, 4)),  -- open, closed, not heard from, failed
     policy_version bigint   NOT NULL CHECK (policy_version BETWEEN 1 AND 4294967295),
     PRIMARY KEY (register_id, round, ledger_number)
 );

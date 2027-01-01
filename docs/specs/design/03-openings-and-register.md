@@ -7,7 +7,7 @@ The register is one small ledger that lists all the others and holds the shared 
 1. **Register first.** A new ledger gets the next number in the register before it opens. Numbers have no gaps.
 2. **Work as usual.** Saving an entry never waits for the register.
 3. **Hold a round,** for example once an hour. The register lists every ledger's size and root hash, including those that didn't change. A ledger that can't be reached keeps its old line, marked "not heard from".
-4. **Check growth.** A ledger that no longer contains its earlier entries isn't updated, and a person is alerted. The others carry on.
+4. **Check growth.** A ledger that no longer contains its earlier entries keeps its old line, marked "failed", and a person is alerted. The others carry on. Without that mark, it would look the same as a quiet ledger.
 5. **Sign once.** The server signs one checkpoint of the register, which covers the whole round.
 6. **Give a receipt.** Once the round is [final](02-names-and-checkpoints.md#witnesses), the owner gets proof that their ledger is in the register, with the witnesses' signatures.
 
@@ -99,8 +99,10 @@ In an ordinary ledger, **signing policy adopted** (32,778) holds a layout versio
 | The ledger's number | 8 |
 | Its size | 8 |
 | Its root hash | 32 |
-| Its state: open, closed or not heard from | 1 |
+| Its state. 1: open. 2: closed. 3: not heard from. 4: failed, which means that it no longer contains what its last line says | 1 |
 | The signing policy version it follows | 4 |
+
+The server itself writes the state, so a dishonest one can write "open" for a ledger that failed. The [checking tool](06-checking-tool.md#the-checks) therefore compares the sizes and hashes, whatever the state says.
 
 Without the label, a line is 53 bytes. With 10,000 ledgers and hourly rounds, that is about 4.6 GB a year for a witness that keeps every line.
 
