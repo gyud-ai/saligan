@@ -44,7 +44,7 @@ The answer is text, one line for each item and always in this order:
 saligan/state/v1
 <the register's name>
 size <size of the newest checkpoint that the witness accepted>
-contents <number of the last entry whose contents are kept, or - for a ledger without a register>
+contents <number of the last entry whose contents are kept, 0 if none are, or - for a ledger without a register>
 keys <SHA-256 of the server's pair of public keys that it uses, in lowercase hex>
 closed-by <the new register's name, or - if it isn't closed>
 ```
@@ -71,6 +71,13 @@ The witness:
 
 From then on, it treats the earlier names as unknown when a checkpoint arrives. C2SP's answer to that is "404 Not Found", so the witness still follows the standard. It goes on giving out the old contents.
 
+**A witness that missed a [change of keys](02-names-and-checkpoints.md#changing-the-servers-keys) can still catch up** after it closed the old register. Otherwise it could never check the new one, whose checkpoints have only the new pair. Its [state](#the-state) still shows which pair it uses.
+
+- The server sends what such a witness always needs: the entry that names the new pair, a checkpoint of the old register with all four signatures, and the proofs. They go through the `contents` call, because the old register takes no more checkpoints.
+- The witness checks them by the same rules as before. If they pass, it moves to the new pair for the new register too.
+- It signs nothing for the old register, and the size in its state stays the same. It keeps the checkpoint as evidence.
+- The server may have lost that checkpoint in the restore. It then takes it from another witness. If nobody has it, a person gives the witness the new pair by another way.
+
 - **The same call again** gets the same answer.
 - **A second restore in the middle of the first** needs no rule of its own. The newest register lists all the earlier ones, including one that never held a round.
 - **A register that finds itself closed** signs nothing more, and alerts a person. Another server may be using its records.
@@ -82,4 +89,4 @@ Whoever can identify themselves as the server can still close that server's own 
 
 ## What isn't modeled
 
-The [model of the register](../../../models/README.md) has a witness that refuses the old register once it has answered the new one. It takes asking and answering as one step. It doesn't cover contents that arrive late or never, a second restore in the middle of closing, a stolen way to identify the server, or witnesses that lie.
+The [model of the register](../../../models/README.md) has a witness that refuses the old register once it has answered the new one. It takes asking and answering as one step. It doesn't cover contents that arrive late or never, a second restore in the middle of closing, a change of keys that a witness missed before closing, a stolen way to identify the server, or witnesses that lie.

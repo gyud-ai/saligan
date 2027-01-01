@@ -28,8 +28,8 @@ Each result comes with the numbers of the entries it covers. If one part of a ch
 | Check | Fails when | Not checked when |
 | --- | --- | --- |
 | Contents | An event doesn't match its entry, or is missing and no deletion says so | It was left out of the export, or a later ledger that could hold the deletion wasn't given |
-| Numbers | They have a gap, or don't start at 1 | |
-| Opening | Entry 1 isn't an opening, there is another one later, or its bytes break a rule | Its layout version is newer than the tool |
+| Numbers | In a full check, they have a gap or don't start at 1. In a short check, they don't go on from the saved size without a gap | Only [single entries](#single-entries) were given |
+| Opening | Entry 1 isn't an opening, there is another one later, or its bytes break a rule | Its layout version is newer than the tool, or only single entries were given |
 | Root | The entries don't give the hash in a round or checkpoint | No witness's copy was given, or the entries come after the last one |
 | Server's signatures | Either of the two is missing or wrong, or is from the wrong pair of keys | Its keys aren't on the list |
 | Witnesses | No round or checkpoint that was given is [final](02-names-and-checkpoints.md#witnesses) | The list names no witnesses, or the entries come after the last final one |
@@ -38,7 +38,7 @@ Each result comes with the numbers of the entries it covers. If one part of a ch
 | Restarts | Another ledger of the family that any witness holds isn't named by any entry, or a size or root is wrong | The witnesses' other ledgers, or the list, weren't given. Or the list or an entry names a ledger that no witness holds, or the confirmation says that the round had no line for it. That applies even if the ledger itself was given. The tool shows the name |
 | Confirmed | A checkpoint covers no confirmation where one was needed | The ledger isn't confirmed yet. The tool says since when, and how many rounds were held since |
 | Repeats | One idempotency key was used for two changes in ledgers of one family that are both still there | The key was deleted |
-| People's signatures | Signing was on and a signature is missing, wrong, for another change, by an unknown key, or by a key that was withdrawn in an earlier entry. Or signing was off and there is one | Signing was off and there is none, the signature's type is unknown to the tool, or there is a signature but another event of the same change was deleted or isn't in the export. Or a deleted key record could explain the result, as described below |
+| People's signatures | Signing was on and a signature is missing, wrong, for another change, by an unknown key, or by a key that was withdrawn in an earlier entry. Or signing was off and there is one | Signing was off and there is none, the signature's type is unknown to the tool, there is a signature but another event of the same change was deleted or isn't in the export, or the entries that could name or withdraw the key weren't all given. Or a deleted key record could explain the result, as described below |
 | Signing policy | A copy differs from the register's, a version lacks approvals, a version names any round but the next one after its entry, or a ledger was late in adopting stricter rules, by a limit that is [still open](04-signing.md#one-policy-for-all-ledgers) | The register wasn't given. The ledger's own copy is still used. Or whether a ledger was late depends on something that the witnesses' copies don't settle, such as whether or when a round became final |
 
 **A name that is only on the outside list** may belong to a ledger that was never opened, because the name is written there first. It may also belong to one that was lost before any witness saw it. The tool can't tell which, so it doesn't call that a failure.
@@ -60,6 +60,15 @@ The time saved is shown as the server's claim. The tool points out one that does
 The tool lists the witnesses whose signatures it counted, and always says that it can't tell whether they are independent of the operator.
 
 A signature type that isn't quantum-safe is always named in the result.
+
+## Single entries
+
+An export can hold [single entries](10-export.md#rules-for-reading), such as one event for a court, each with a proof of its place. Whoever runs the tool says whether the check is full, short or only of single entries. The export never decides that. Otherwise an operator could leave entries out of a full export, and the tool would accept it as a partial one.
+
+For single entries, the tool checks each one against its proof, and the proof against a round or checkpoint. Everything that needs the other entries is "not checked":
+
+- the numbers of the rest, the opening, repeats, and growth;
+- a person's signature, unless every entry of the ledger up to that one was given. Only then does the tool know which keys were added and withdrawn. A signature that is wrong for a key that was given still fails.
 
 ## Routine checks
 

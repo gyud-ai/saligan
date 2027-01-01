@@ -65,7 +65,7 @@ The proofs are those of [RFC 6962](https://www.rfc-editor.org/rfc/rfc6962.html),
 - **A file is read from start to end,** and records are checked as they come, so a large file doesn't have to fit in memory.
 - **Anything that breaks a rule here is a failure:** an unknown type, a length that doesn't fit, bytes left over, numbers out of order, or a missing end. An unknown version in the first line is a failure too. The tool then says that it may be too old.
 - **The end record finds a file that was cut off or damaged.** It proves nothing about who made the file.
-- **The entries of a ledger are in order and have no gaps** between the first and last number of its record. Single entries each get a ledger record of their own, with a proof of type 6.
+- **The entries of a ledger are in order and have no gaps** between the first and last number of its record. Single entries each get a ledger record of their own, with a proof of type 6. The tool then checks [only those](06-checking-tool.md#single-entries).
 
 | Limit | Value |
 | --- | --- |
