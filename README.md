@@ -1,6 +1,6 @@
 # Saligan
 
-Saligan is an open source audit ledger, written in Rust, for apps whose records other people need to check. It will keep a record of who did what, and when, so that an outsider, such as an auditor, can see for themselves whether it was changed later.
+Saligan is an open source audit ledger, written in Rust, for software whose records other people need to check. We call that software the *host application*. Saligan will keep a record of who did what, and when, so that an outsider, such as an auditor, can see for themselves whether it was changed later.
 
 The name is Filipino for a basis or foundation.
 
@@ -12,9 +12,9 @@ Someone who runs a system can often change its records without anyone noticing. 
 
 The first release, 0.1, is planned to include:
 
-- **One step with your app's own change.** When your app saves a change, Saligan adds an entry in the same database transaction: a number and a sealed fingerprint of what happened. It will work with PostgreSQL and SQLCipher.
+- **One step with the host application's own change.** When the host application saves a change, Saligan adds an entry in the same database transaction: a number and a sealed fingerprint of what happened. PostgreSQL and SQLCipher come first, and other databases can be added through adapters.
 - **Signed summaries.** The server regularly signs a short summary, called a checkpoint. Checkpoints follow the public [C2SP](https://c2sp.org/) formats, and carry both an Ed25519 signature and an ML-DSA-44 one, which is NIST's quantum-safe standard.
-- **Independent witnesses.** Others check that nothing in earlier checkpoints was changed or removed, sign the new one and keep a copy. Checkpoints carry no personal details, so witnesses learn no names.
+- **Independent witnesses.** Others check that nothing in earlier checkpoints was changed or removed, sign the new one and keep a copy. Saligan can't check that they are independent, so choose them with care. Checkpoints carry no personal details. They do show the domain of whoever runs the server, so witnesses can learn who a customer is only if that customer runs it.
 - **A separate checking tool.** Anyone with an export and the witnesses' copies can check, offline, whether they match. For each check, the tool says passed, failed, not checked or contents deleted.
 - **Contents that can be deleted.** An event's contents can be deleted while its entry stays, and the rest can still be checked.
 - **Honest restores.** After a server is restored from a backup, the old ledger is closed and a new one starts, so that the gap shows. This part is still a proposal.
@@ -27,11 +27,12 @@ Even when it works as planned, Saligan won't:
 
 - Show that a record was true, or that everything was recorded.
 - Protect entries made since the last checkpoint that witnesses signed.
+- Show outsiders that one of several ledgers lost entries, until someone runs the checking tool. Witnesses check only the list of ledgers, called the register.
 - Say how much was lost in a restore, only that something may be missing.
 - Hold up if enough witnesses work together with whoever runs the system.
 - Prove when something was done. Times come from computers' own clocks.
 - Find every copied server at once, or at all.
-- Remove copies of deleted contents from backups, exports or logs. Your app has to do that.
+- Remove copies of deleted contents from backups, exports or logs. The host application has to do that.
 - Hide activity from witnesses. They see how many ledgers there are and how fast each one grows, under random codes.
 
 ## How we plan to check it
@@ -48,7 +49,7 @@ Models and tests have limits. A model covers only the cases it describes, and a 
 
 ## Taking part
 
-- **Questions, ideas and problems:** open an issue. Comments on the design are especially useful now.
+- **Questions, ideas and problems:** open an issue. Comments on the [proposed design](docs/specs/design/README.md) are especially useful now.
 - **Changes:** read [CONTRIBUTING.md](CONTRIBUTING.md) first. For now, only maintainers can open pull requests.
 - **Security problems:** report them privately, as [SECURITY.md](SECURITY.md) explains.
 - **AI:** we use AI to prepare much of our work, and a named person takes responsibility for every change. The rules are in [AI_POLICY.md](AI_POLICY.md).
