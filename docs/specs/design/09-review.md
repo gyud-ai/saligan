@@ -40,6 +40,7 @@ Everything else in these files is a proposal, including the details of those dec
 17. Whether people's device keys and the approvals of signing rules should use the combined ML-DSA-44 and Ed25519 signature of [RFC 10073](https://www.rfc-editor.org/info/rfc10073), instead of two separate ones. Checkpoints keep two, because C2SP defines no combined type.
 18. Whether an adapter should encrypt events and their secrets itself, and who would keep the keys.
 19. Whether to use marks to find copied servers, how often to make them, and how a host application that often has no connection can start.
+20. Where to keep the record of whose ledger is whose, so that a restore can't lose it and whoever runs the outside list doesn't learn it.
 
 ## Hard to change later
 

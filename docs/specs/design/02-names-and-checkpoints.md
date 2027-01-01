@@ -111,10 +111,10 @@ It hides what is sent, and it changes no fingerprint, checkpoint or other format
 ## Changing the server's keys
 
 1. An entry names the new pair of public keys.
-2. From then on the server signs with both pairs.
-3. The old pair is destroyed once *Need* witnesses have moved to the new one.
+2. Every checkpoint that covers that entry is signed with both pairs, for as long as the old pair exists.
+3. The old pair is destroyed once *Need* witnesses have moved to the new one. After that, checkpoints are signed with the new pair only.
 
-Signatures count as a pair: the checking tool needs both signatures of one pair that it trusts, and never one from each pair. It ignores a pair that it doesn't know. If it knows both pairs, all four must be right.
+Signatures count as a pair: the checking tool needs both signatures of one pair that it trusts, and never one from each pair. It ignores a pair that it doesn't know. One whole pair is enough, because checkpoints from before and after the change carry only one. But if any signature from a pair that it knows is wrong, it refuses the checkpoint.
 
 A Saligan witness moves when it accepts a checkpoint that covers that entry and has all four signatures. One valid signature is enough to sign a checkpoint, but not to change the keys. A witness that only follows the standard can't read the entry, so whoever runs it changes the keys by hand.
 

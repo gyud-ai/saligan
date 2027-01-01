@@ -31,7 +31,7 @@ All of this is one transaction:
 2. Look for the idempotency key in the whole family. If it is there, compare the events, save nothing and answer.
 3. Read the signing policy that this ledger follows, and check the signatures.
 4. Check that there is room and that the ledger isn't closed.
-5. Give each event the next number, the time and a secret, and compute its seal and fingerprint. The secret is a new one, except for a signed event. That keeps the secret the server made for it before the person signed, because the signature depends on it.
+5. Give each event the next number, the time and a secret, and compute its seal and fingerprint. The secret is a new one, unless a person signed the change. Then every event of the change, signed or not, keeps the secret the server made for it before the person signed, because the signature covers them all.
 6. Save the host application's own change, the events, the windows, the entries and the new last number.
 7. Commit. Either all of it is kept, or nothing is.
 

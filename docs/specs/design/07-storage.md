@@ -31,7 +31,7 @@ An adapter never computes a fingerprint and never decides whether a change is al
 
 The host application opens a transaction in its own database and hands it over. The adapter works inside it and never commits it. The host application does that.
 
-So it's the host application that sees when a commit's result isn't known, for example because the connection was lost. It must treat the change as "not known", never as saved or failed, and send it again with the same idempotency key.
+So it's the host application that sees when a commit's result isn't known, for example because the connection was lost. It must treat the change as "not known", never as saved or failed, and send it again with the same idempotency key. It must not delete that key before the result is known. Otherwise the resend would be saved as a new change.
 
 | Used for | What the adapter does |
 | --- | --- |

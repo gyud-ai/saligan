@@ -84,7 +84,7 @@ We have no model of the marks yet, and need one before building them.
 
 The register is a ledger, so it closes and starts again by the same rules. Its contents come back from the witnesses' copies, but only up to the last round that they hold. What the register recorded after that may be lost:
 
-- **Newly registered ledgers.** Their names are on the outside list, so they are found there and registered again.
+- **Newly registered ledgers.** Their names are on the outside list, so they are found there and registered again. That needs the owner, and the list doesn't say who it is. If the database has lost that too, the server doesn't guess. It alerts a person, who finds the owner in records that the restore didn't touch. Until then the ledger stays unregistered. How to keep such records without showing owners to whoever runs the list is open.
 - **A new version of the signing policy.** No ledger follows it yet, because a ledger may adopt a version only once a round that covers it counts. It has to be recorded again, with its approvals.
 
 Owners need new receipts, because a number in the old register means nothing in the new one.
