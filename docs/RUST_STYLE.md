@@ -86,7 +86,7 @@ fn is_late(due: SystemTime, now: SystemTime) -> bool {
 
 ### Keep async at the edges
 
-Only the network, server and database adapters may be async. Rules are plain functions that get what they need and return an answer. Plain functions are easier to test and to prove, and apps can use them without our choice of async runtime.
+Only the network, server and database adapters may be async. Rules are plain functions that get what they need and return an answer. Plain functions are easier to test and to prove, and host applications can use them without our choice of async runtime.
 
 **Don't** make a rule async because the data it needs comes from outside:
 

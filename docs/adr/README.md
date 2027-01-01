@@ -2,7 +2,7 @@
 
 Each page here records one lasting choice about Saligan: what we decided, why, and what else we considered. They're also called architecture decision records, or ADRs.
 
-Write one when undoing the choice later would be costly, such as one of the ledger's rules or formats, what goes into a checkpoint, encryption, or what Saligan promises an app or an auditor. For a small choice, explain it in the pull request instead. Details of how something works belong in `docs/specs/`.
+Write one when undoing the choice later would be costly, such as one of the ledger's rules or formats, what goes into a checkpoint, encryption, or what Saligan promises a host application or an auditor. For a small choice, explain it in the pull request instead. Details of how something works belong in `docs/specs/`.
 
 ## Where a record goes
 
@@ -26,7 +26,7 @@ The date is the day the record was first proposed. The file name never changes. 
 | `architecture` | How the code is divided, and what may depend on what |
 | `data` | What we store, sign or export, including the ledger's rules and formats |
 | `security` | Encryption, signatures, and who may do what |
-| `feature` | Something new that an app can do |
+| `feature` | Something new that a host application can do |
 | `simplification` | Removing something without adding anything new |
 | `bug-fix` | A lasting choice made to correct a fault |
 | `testing` | How we test, model and prove |

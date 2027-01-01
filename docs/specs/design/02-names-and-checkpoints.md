@@ -1,0 +1,117 @@
+# Names, checkpoints and witnesses
+
+## A ledger's name
+
+A name has four parts: `<domain>/<family>/<history>/<ledger>`. Saligan builds it, and the host application supplies only the domain.
+
+```
+example.org/00112233445566778899aabbccddeeff/0123456789abcdef0123456789abcdef/fedcba9876543210fedcba9876543210
+```
+
+| Part | What it is | Form |
+| --- | --- | --- |
+| Domain | The operator, which is whoever runs the server | Lowercase letters, digits, hyphens and dots, at most 156 bytes. At least two parts, the last not all digits. No dot at the end. International names in their `xn--` form |
+| Family | One owner's ledgers, before and after restarts | 16 random bytes, as 32 lowercase hex characters |
+| History | The database's history number, which changes after every restore and takeover | The same form |
+| Ledger | This ledger alone | The same form, new for each ledger |
+
+- There is one spelling only, so one ledger can't have two names.
+- The name fits C2SP's rule for a log's origin: at most 255 bytes, with no spaces, plus signs or control characters.
+- A name isn't proof of who runs a ledger. The public keys are. If a domain changes hands, old ledgers keep their names and still check.
+- The domain should never be a customer's, unless that customer runs the server.
+
+## The tree
+
+The tree is the Merkle tree of [RFC 6962](https://www.rfc-editor.org/rfc/rfc6962.html) with SHA-256, over all entries in order. Each leaf holds the entry's 32-byte fingerprint and nothing else.
+
+Entries count from 1 and leaves from 0: entry *n* is leaf *n* − 1. In code, an entry's number, a leaf's index and a tree's size should be three types.
+
+## The checkpoint
+
+A checkpoint is a [C2SP tlog-checkpoint](https://c2sp.org/tlog-checkpoint@v1.1.0) with exactly three lines of text and two signatures by the server.
+
+```
+<ledger's name>
+<number of entries>
+<root hash, in base64>
+
+— <ledger's name> <Ed25519 signature line, in base64>
+— <ledger's name> <ML-DSA-44 signature line, in base64>
+```
+
+| | Ed25519 | ML-DSA-44 |
+| --- | --- | --- |
+| C2SP type | `0x01`, log signature | `0x06`, checkpoint cosignature by the log itself |
+| What is signed | The three lines, each with its newline | The `CosignedSubtree` structure of [tlog-cosignature](https://c2sp.org/tlog-cosignature@v1.1.0), with the ledger's name as both the signer and the log, and a start of 0 |
+| Includes a time | No | Yes, the server's own claim |
+| Bytes before base64 | 68 | 2,432 |
+
+Saligan conforms to C2SP here, and the [decision record](../../adr/accepted/security/2027-01-01-conform-to-c2sp-for-checkpoints.md) says what that means. MUST, MUST NOT and SHOULD have the meaning that [BCP 14](https://www.rfc-editor.org/info/bcp14) gives them.
+
+What C2SP says, and how we follow it:
+
+1. Extension lines are NOT RECOMMENDED. Saligan MUST NOT write any. The ML-DSA-44 signature wouldn't cover them.
+2. Two signature lines MUST NOT have the same name and key ID. Saligan refuses a checkpoint that has them.
+3. Signatures from unknown keys MUST be ignored. If a signature from a known key is wrong, the whole checkpoint SHOULD be rejected, and Saligan always does so.
+4. A reader MUST accept at least 16 signatures. Saligan sets a limit above that.
+5. Base64 that isn't in its one standard form MUST be rejected.
+
+Choices that C2SP leaves to us:
+
+1. **Both of the server's signatures MUST be there and valid.** C2SP asks for one. ML-DSA-44 is meant to protect against quantum computers, and Ed25519 against a flaw in the newer kind.
+2. A checkpoint signature with a time of 0 is refused. C2SP uses 0 for signatures on a part of the tree.
+3. The two keys sign nothing but checkpoints.
+4. The Ed25519 line is written first. Readers accept any order.
+
+FIPS 204 lets a signer add a context string, and the C2SP text doesn't mention one. We propose an empty one, as [Torchwood](https://github.com/FiloSottile/torchwood) uses.
+
+## Witnesses
+
+A witness signs a checkpoint only if it extends the last one it accepted under that name. It checks and saves in one step, before it answers. The protocol is C2SP's [tlog-witness](https://c2sp.org/tlog-witness@v1.1.0).
+
+With a register, witnesses watch the register and not every ledger. There are two kinds:
+
+| Kind | What it checks | What it keeps |
+| --- | --- | --- |
+| Standard witness | That the register only grew | The latest checkpoint |
+| Saligan witness | Also that every ledger in the round only grew | Every checkpoint, and the register's contents |
+
+A checkpoint **counts** once enough witnesses hold it. The proposal is four independent witnesses, of which three must sign.
+
+For *W* witnesses, of which *f* may lie, *Need* must sign, and *Ask* must answer before the server signs:
+
+- 2 × *Need* − *W* > *f*, so that two different histories can't both count;
+- *Need* + *Ask* − *W* > *f*, so that those asked include an honest one that holds the last checkpoint that counts.
+
+With *W* = 4, *Need* = 3 and *Ask* = 3, one witness may lie. Two liars among four can let two histories pass. We propose that only Saligan witnesses count toward *Need*, so that losing one witness doesn't lose the only copy of the register.
+
+**Before the server signs,** it asks the witnesses what they hold. It signs only if its ledger extends that. If not, it signs nothing and alerts a person. If the witnesses can't be reached, only the checkpoint waits. Saving goes on.
+
+## Protecting the connections
+
+Everything of Saligan's that is sent over a network is encrypted with TLS 1.3, using the hybrid key agreement X25519MLKEM768 of [RFC 10024](https://www.rfc-editor.org/info/rfc10024). There is no fallback. Someone who records the traffic today then can't read it later with a quantum computer alone. The [decision record](../../adr/accepted/security/2027-01-01-require-hybrid-key-agreement-for-connections.md) gives the reasons.
+
+| Connection | Who sets it up | What happens without it |
+| --- | --- | --- |
+| Server and witness | Saligan | Refused |
+| A server's ledgers and a register on another server | Saligan. How they talk isn't settled | Refused |
+| Server and outside list | The host application, which provides the list | Not allowed. Saligan can't always check |
+| Server and a database on another computer | The host application | Not allowed. Saligan can't always check |
+| Server and people's devices | The host application | Not allowed. Saligan can't always check |
+| Sending an export to an auditor | The operator | Not allowed. Saligan can't check. An export that is carried as a file needs protection of its own |
+
+In PostgreSQL, the operator sets [`ssl_min_protocol_version` to `TLSv1.3` and `ssl_groups` to `X25519MLKEM768`](https://www.postgresql.org/docs/current/runtime-config-connection.html), and allows only encrypted connections. The default groups don't include it, and it needs a version of OpenSSL that supports it. We haven't tried this yet.
+
+This matters most where events, their secrets or exports travel. Witnesses get no event contents, so there is less to hide from a listener.
+
+It hides what is sent, and it changes no fingerprint, checkpoint or other format. It doesn't make the ledger more tamper-evident, because that rests on the signatures and the witnesses' copies.
+
+## Changing the server's keys
+
+1. An entry names the new pair of public keys.
+2. From then on the server signs with both pairs.
+3. The old pair is destroyed once *Need* witnesses have moved to the new one.
+
+A witness moves when it accepts a checkpoint that covers that entry and is signed with both pairs. A witness that only follows the standard can't read the entry, so whoever runs it changes the keys by hand.
+
+**If the old pair was stolen first,** this isn't enough, because the thief can sign too. A person then gives each witness the new pair by another way, and every ledger starts again. No model covers that new start.
