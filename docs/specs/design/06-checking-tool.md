@@ -23,7 +23,7 @@ Contents that are missing with no deletion recorded are a failure.
 
 ## The checks
 
-Each result comes with the numbers of the entries it covers.
+Each result comes with the numbers of the entries it covers. If one part of a check fails and another can't be checked, the result is "failed", and the tool also says what wasn't checked.
 
 | Check | Fails when | Not checked when |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ There are two kinds of check:
 - **Looking only at the latest checkpoint isn't enough.** A ledger could shrink in one round and grow back in a later one. So every round since the last check is compared with the one before it.
 - **A proof that a ledger only grew is small.** It takes a few dozen hashes at most, even for a ledger with millions of entries. If nothing changed in a ledger, its size and hash are the same and no proof is needed.
 - **A ledger fails** if a round marks it as failed, if it got smaller, if its hash changed while its size didn't, or if a proof is wrong. If a proof is missing, the result is "not checked", and the tool names the ledger and the rounds. An operator who hides something may simply not give the proof, so that needs an answer.
-- **After a restart, both kinds of check look for a gap.** The new ledger's opening says how far the database still reached, and the last line of the earlier ledger says how far it had got. If the line covers more, or something else, the tool shows the gap and the number of entries that are missing. This is needed even if no round was marked as failed, because the earlier ledger may have been closed first. If the confirmation leaves the gap out or gets it wrong, "Restarts" fails.
+- **After a restart, both kinds of check look for a gap.** The new ledger's opening says how far the database still reached, and the last line of the earlier ledger says how far it had got. If the line covers more, or something else, the tool shows the gap. It says how many entries the line has beyond the opening. If the two have the same size but different hashes, or nothing shows that the entries up to the opening are the same, it says that it can't tell how many entries are lost or different. This is needed even if no round was marked as failed, because the earlier ledger may have been closed first. If the confirmation leaves the gap out or gets it wrong, "Restarts" fails.
 - **The checker keeps its saved checkpoint and results** where the operator can't change them. Otherwise the next check could start from a false one.
 
 The rounds' contents come from the witnesses. The new entries and the proofs come from the operator, and don't have to be trusted, because they are checked against the rounds. Some checks, such as those for repeats and for people's signatures, also need facts from older entries. What the tool saves for them, and how the operator gives out only the new part of an export, isn't settled.
