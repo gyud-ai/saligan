@@ -51,7 +51,7 @@ For example: `fix: count a repeated notice once`, or `feat(server): report a lat
 
 | Type | Use it for |
 |---|---|
-| `feat` | Something new that an app can do |
+| `feat` | Something new that a host application can do |
 | `fix` | Correcting a fault |
 | `docs` | Documents, decision records and instructions for AI agents |
 | `test` | Tests, models and proofs |
@@ -64,7 +64,7 @@ For example: `fix: count a repeated notice once`, or `feat(server): report a lat
 
 - Start the description with a verb, in lowercase, and don't end it with a period.
 - Use 72 characters at most.
-- Add `!` before the colon if apps, saved ledgers or checkpoints from an older version stop working, as in `feat!: number parcels by depot`. Say what breaks in the description.
+- Add `!` before the colon if host applications, saved ledgers or checkpoints from an older version stop working, as in `feat!: number parcels by depot`. Say what breaks in the description.
 
 GitHub refuses to merge a title that doesn't use this format and one of these types, or whose description doesn't start with a lowercase letter. It checks the commits on your branch too, so give each one a title in the same format. A reviewer looks at the rest.
 
