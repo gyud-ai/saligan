@@ -116,7 +116,7 @@ It matters because a witness that the operator controls is one that may lie. Wit
 
 **A public blockchain as an extra copy.** A host application may add an adapter that posts the register's fingerprint to one. That gives a dated copy that the operator can't quietly change. It doesn't count as a witness, because a blockchain doesn't check that the register only grew. Each post is public for good, and shows when the register was active. This is optional, and not planned for the first release.
 
-**Before the server signs,** it asks the witnesses what they hold. It signs only if its ledger extends that. If not, it signs nothing and alerts a person. If the witnesses can't be reached, only the checkpoint waits. Saving goes on, and so do the rounds. Once the witnesses are back, the server sends them only the newest checkpoint, with the contents of the rounds in between. It never asks them to sign an older one. So the rounds that they missed don't become final afterwards, all at once.
+**Before the server signs,** it asks the witnesses what they hold. It signs only if its ledger extends that. If not, it signs nothing and alerts a person. If the witnesses can't be reached, only the checkpoint waits. Saving goes on, and so do the rounds. Once the witnesses are back, the server sends them only the newest checkpoint, with the contents of the rounds in between. It asks for an older one only when a witness missed a [change of keys](#changing-the-servers-keys), and that one is final already. A request that was held up on the way can still make an older round final later. The limit for new signing rules [doesn't count such a round](04-signing.md#one-policy-for-all-ledgers).
 
 ## Protecting the connections
 

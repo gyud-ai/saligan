@@ -24,7 +24,7 @@ Everything else in these files is a proposal, including the details of those dec
 1. Who the witnesses should be, and what we advise about their independence, which Saligan can't check. At least three are needed, and more than half must sign. We suggest four, because with three none may lie.
 2. Whether a standard witness may count toward those that must sign.
 3. How often to hold a round, and whether to hold one early after a set number of entries. Whatever comes after the last final round isn't fully protected from outside.
-4. How long a ledger may stay unconfirmed, or new signing rules may wait for a final round, before that counts as a failure.
+4. How long a ledger may stay unconfirmed, or new signing rules may wait for a final round, before that counts as a failure. The way to count final rounds for the signing rules needs a model too.
 5. Whether to allow passkeys that aren't quantum-safe.
 6. The exact bytes of confirmations, key changes, deletions and signing-key events, the label of the owner's tag, and how signatures are laid out inside an event.
 7. The export's format, and who may get events with their secrets.
