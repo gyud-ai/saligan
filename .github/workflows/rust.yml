@@ -1,0 +1,73 @@
+name: Rust
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: Format, lint, test and document
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the latest stable Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup default stable
+          rustc --version
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Lint
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - name: Test
+        run: cargo test --workspace --all-features --locked
+      - name: Document
+        run: cargo doc --workspace --all-features --no-deps --locked
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  compare:
+    name: Compare with other projects' tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - name: Install the latest stable Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+      - name: Make a tree with Saligan
+        run: cargo run --package saligan --example tree_for_comparison --locked > "$RUNNER_TEMP/tree.txt"
+      - name: Sign a checkpoint with Saligan
+        run: |
+          mkdir "$RUNNER_TEMP/checkpoints"
+          cargo run --package saligan --example checkpoint_for_comparison --locked -- write "$RUNNER_TEMP/checkpoints"
+      - name: Make the same tree with Go's library, and exchange checkpoints with Torchwood
+        working-directory: crates/saligan/interop
+        run: go vet ./... && go test -count=1 -v ./...
+        env:
+          SALIGAN_TREE: ${{ runner.temp }}/tree.txt
+          SALIGAN_CHECKPOINTS: ${{ runner.temp }}/checkpoints
+      - name: Check Torchwood's checkpoint with Saligan
+        run: cargo run --package saligan --example checkpoint_for_comparison --locked -- read "$RUNNER_TEMP/checkpoints"

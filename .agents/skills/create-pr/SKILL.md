@@ -46,7 +46,7 @@ A change to one of the ledger's rules or formats, to what goes into a checkpoint
 
 ### 3. Run the checks
 
-Run the tests and checks that the README lists, and note each command and its result. The README lists none until there's code.
+Run the tests and checks that the README lists, and note each command and its result.
 
 If a check fails, fix the cause. If you can't, tell the person before going further. Never remove, skip or weaken a test to make it pass.
 

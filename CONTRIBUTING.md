@@ -4,7 +4,7 @@ Thank you for helping. Anyone may suggest a change. The maintainers, listed in [
 
 ## Where things stand
 
-Saligan is still being designed. There is no code to build yet, and GitHub automatically checks only how branches and commits are named. For now, only maintainers can open pull requests, and issues are the best way to help. We'll open pull requests to everyone once the code is stable. The steps below describe how it will work then.
+Saligan is still being designed. There is only a little code. For now, only maintainers can open pull requests, and issues are the best way to help. We'll open pull requests to everyone once the code is stable. The steps below describe how it will work then.
 
 Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md).
 
@@ -32,7 +32,7 @@ A folder that isn't there yet appears with its first file.
 1. Fork the repository and make your change on a branch, named as described below.
 2. Keep it to one purpose. Add tests for what it changes. Rust code follows the [Rust style guide](docs/RUST_STYLE.md), and tests, models and proofs follow the [testing style guide](docs/TESTING_STYLE.md).
 3. Use made-up data only. Never include real people's details, passwords or keys.
-4. Run the tests and the checks listed in the README. The README will list them once there is code.
+4. Run the tests and the checks listed in the README.
 5. Sign off each commit with `git commit -s`. This confirms the [Developer Certificate of Origin](https://developercertificate.org/): that you have the right to submit the work.
 6. Open a pull request with a title in the format below, and fill in the form.
 

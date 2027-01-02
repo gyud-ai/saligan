@@ -4,7 +4,7 @@ Saligan is an open source audit ledger, written in Rust, for software whose reco
 
 The name is Filipino for a basis or foundation.
 
-> **Status: experimental, and still being designed.** There is no code to install yet. The features below are what we plan to build, not what works today. Don't rely on Saligan for real data.
+> **Status: experimental, and still being designed.** There is nothing to install yet. Only the hash tree and the checkpoints have code. The features below are what we plan to build, not what works today. Don't rely on Saligan for real data.
 
 ## What we're building
 
@@ -40,12 +40,29 @@ Even when it works as planned, Saligan won't:
 | What | How | Today |
 |---|---|---|
 | The ledger's rules, including crashes, witnesses and restores | Modeled in TLA+ before we build them | A first [model](models/README.md) covers crashes and restores at small sizes, with honest servers and witnesses |
-| Fingerprints, hash trees and signatures | The standards' own examples, and another project's tool | Not started |
-| Steps that aren't allowed | Rust's types, so that they don't compile | Not started |
+| Hash trees | Another project's examples, and a comparison with Go's library | Examples with up to 8 entries, and every root hash and proof up to 100 entries |
+| Checkpoints and their signatures | The standards' own examples, and another project's tool | One example in each of two standards, and one checkpoint each way with [Torchwood](https://github.com/FiloSottile/torchwood). [What is covered](docs/specs/c2sp.md) |
+| Fingerprints | The standards' own examples, and another project's tool | Not started |
+| Steps that aren't allowed | Rust's types, so that they don't compile | Started, in the hash tree and checkpoints |
 | Saving and restoring | Tests on real databases | Not started |
 | The whole design and code | An outside security review, before real data | Not started |
 
 Models and tests have limits. A model covers only the cases it describes, and a test covers only what it tries. We'll publish those limits beside each result, and we won't claim a check before it has passed. The [testing style guide](docs/TESTING_STYLE.md) explains how we use each method.
+
+## Running the checks
+
+You need the latest stable [Rust](https://rust-lang.org/tools/install/), with `clippy` and `rustfmt`, and a C compiler for the library that signs. From the top folder, run:
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+cargo test --workspace --all-features --locked
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps --locked
+```
+
+[CI](.github/workflows/rust.yml) runs the same commands. It also compares our hash tree with [Go's library](crates/saligan/interop/tree_test.go) for transparency logs, and exchanges checkpoints with [Torchwood](crates/saligan/interop/checkpoint_test.go).
+
+The models have [checks of their own](models/README.md).
 
 ## Taking part
 
