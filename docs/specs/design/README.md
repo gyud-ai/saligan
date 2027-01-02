@@ -1,6 +1,6 @@
 # How Saligan works: the proposed design
 
-**Status: a proposal, open for review.** There is no code in this repository yet. Nothing here is frozen, and parts will change. Please don't use it for real data. The choices that it rests on have [decision records](09-review.md#the-decisions-behind-this) of their own.
+**Status: a proposal, open for review.** Only the hash tree and the checkpoints have code so far. Nothing here is frozen, and parts will change. Please don't use it for real data. The choices that it rests on have [decision records](09-review.md#the-decisions-behind-this) of their own.
 
 Saligan is meant to be a small Rust library that lets a host application keep an audit trail that outsiders can check. It aims to be *tamper-evident*: records can still be changed by someone with enough access, but the change shows to anyone who holds an earlier signed summary.
 
