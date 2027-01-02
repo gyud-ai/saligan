@@ -105,7 +105,7 @@ The maintainer chose this rule: **save, but don't sign.**
 - **After a known restore or takeover, the server waits for the list.** Every owner then needs a new ledger, and its name has to be on the list.
 - **An operator can switch on a stricter rule,** under which the server doesn't start without the list.
 
-**What it risks.** If a copy exists and both take changes while the list can't be reached, two entries can get the same number. Once the list is back and the copy is found, the copy's ledgers start again, and a person has to sort out the changes that only it took. The stricter rule avoids this. But then a restart while the list is down stops saving for every owner.
+**What it risks.** If a copy exists and both take changes while the list can't be reached, two entries can get the same number. Once the list is back and the copy is found, the copy's ledgers start again, and a person has to sort out the changes that only it took. An old copy can also accept a signature by a key that was [withdrawn](04-signing.md#whose-key-it-is) after the copy was made, because nobody has told it. The stricter rule avoids this. But then a restart while the list is down stops saving for every owner.
 
 **Advice for operators:** keep the list on storage that goes on working when one machine is lost. That can be three machines that decide by majority, or a managed service that promises the same. They shouldn't all fail together, or share anything with the ledgers' database. Never put the list back from an older copy, because names and marks would be missing. Saligan can't tell whether an operator follows this.
 
@@ -153,6 +153,7 @@ Before a server makes a new family for an owner, it computes the code and looks 
 
 - **Whoever runs the list learns no owner** without the owner key. They already see which ledgers belong to one family, because the names show it.
 - **Whoever has both the key and the list can test a guess,** such as a customer's number. So when an owner has to be forgotten, the host application deletes the code from the list, and the name stays.
+- **The owner's private id has to stay the same after a restore.** If the restored database makes a new id for the owner, the code doesn't match, and the lost family isn't found. So the host application takes the id from somewhere that the restore doesn't touch, or keeps it there.
 - **If the owner key is lost,** the codes are useless, and it's as if they had never been there.
 - It doesn't change any entry, so it can be added later. No model covers it yet.
 

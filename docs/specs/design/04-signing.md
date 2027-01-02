@@ -103,7 +103,13 @@ An operator could still register a false key for Ana. So Ana should get proof of
 
 **A key counts in the whole family,** like an idempotency key. So a new ledger after a restore doesn't need every key again. A key that was lost in the gap has to be added again.
 
-**A restore can also lose a withdrawal.** A stolen key would then count again. So the host application keeps its own list of withdrawn keys, somewhere that the restore doesn't touch. It adds a key to that list first, and only then records the withdrawal. After a restore or takeover, it records again every withdrawal that was lost. Until it says that this is done, Saligan accepts no signature by a person in that family. Saligan can't check the list, so this rests on the host application. No model covers it.
+**A restore can also lose a withdrawal.** A stolen key would then count again. So the host application keeps its own list of withdrawn keys, somewhere that the restore doesn't touch. For each key it has the reason, and since when it was stolen, if that is known. It adds a key to that list first, and only then records the withdrawal. After a restore or takeover:
+
+1. The host application gives Saligan the list. Until then, Saligan accepts no signature by a person in that family.
+2. From then on, Saligan refuses every key on the list, even if its withdrawal isn't recorded again yet. Other registered keys work as before.
+3. The host application records the lost withdrawals again, with the details from the list. If withdrawals have to be signed, somebody whose key isn't on the list signs them.
+
+Saligan can't check if the list is complete, so this rests on the host application. No model covers it.
 
 ### Signing keys, byte by byte
 
