@@ -41,11 +41,35 @@ The person's device should work these out itself, from the events it shows. Othe
 
 A passkey signs its own data and a "challenge". Here the challenge is the SHA-256 hash of the bytes above. The tool must also check the website and that the person unlocked the passkey. WebAuthn asks for a random challenge, and the 32 random bytes are there for that. Please check that this is enough.
 
-How signatures are laid out inside the event isn't settled.
-
 **The time saved isn't signed,** because the server adds it later. The time done is, as part of the event.
 
+## The signatures, byte by byte
+
+A working draft. This is what goes into the [signatures field](01-entries.md#the-exact-bytes) of an event. Numbers are big-endian.
+
+| Field | Bytes | Value |
+| --- | --- | --- |
+| How many signatures | 1 | 1 to 16. An unsigned event has no signatures field at all, only its length of 0 |
+| The signatures | The lines below, for each | Sorted by the SHA-256 of their public keys. One key signs once |
+
+| Field of a signature | Bytes | Value |
+| --- | --- | --- |
+| Type | 1 | As in the [signing policy](03-openings-and-register.md#the-signing-policy) |
+| Public key | 2 + its length | For type 1, ML-DSA-44 and then Ed25519 (1,344 bytes). For a passkey, the COSE key exactly as it was registered |
+| Random bytes from the server | 32 | The ones that were signed. Without them nobody could check the signature |
+| Authenticator data | 2 + its length | From the passkey, unchanged. A length of 0 for type 1 |
+| Client data | 2 + its length | The same |
+| Signature | 2 + its length | For type 1, ML-DSA-44 and then Ed25519 (2,484 bytes). For a passkey, as it gives it |
+
+With one signature of type 1, the field takes 3,870 bytes. A signature covers the whole change, and it is repeated in every event of the change that needs one. That costs some space, but no event loses its signature when another one is deleted.
+
+**To check a signature, the tool needs every event of the change, with its secret.** If one was deleted or left out of an export, the signature is "not checked", because its part of what was signed can't be computed.
+
+**Two separate signatures.** [RFC 10073](https://www.rfc-editor.org/info/rfc10073) combines ML-DSA-44 and Ed25519 into one signature of the same size. It is meant for certificates, and was published in November 2026. Device keys and approvals use two separate ones, as checkpoints do. Both must be valid. The whole pair is named in what a person signs, and in the list of approvers, so nobody can drop one without the check failing. A combined type can get a number of its own later.
+
 ## Signing while offline
+
+**In version 0.1, a person needs a connection to sign.** This can be looked at again later.
 
 As it stands, a person can't sign without a connection. The device needs the random bytes from the server and each event's secret, which the server makes. Both travel over an [encrypted connection](02-names-and-checkpoints.md#protecting-the-connections). Three things must be settled before offline signing could work:
 
@@ -53,15 +77,15 @@ As it stands, a person can't sign without a connection. The device needs the ran
 - **A setting that changed in the meantime.** Signing may have been turned on while the device was away. Its unsigned work is then refused, and the person has to sign it later.
 - **A key that was withdrawn in the meantime.** The work is refused even if it was signed before, because only the device's own clock says when that was.
 
-We propose that the first version needs a connection for signed actions. Work with signing off can still arrive late.
+Work with signing off can still arrive late.
 
 ## Which signatures
 
-| Type | Quantum-safe | Proposal |
+| Type | Quantum-safe | Rule |
 | --- | --- | --- |
-| Key held on the person's device by the host application's own software, with ML-DSA-44 and Ed25519 | Yes | Allow |
-| Passkey with ML-DSA-44 or ML-DSA-65 | Yes | Allow |
-| Passkey with ES256 | No | Open. We propose to allow it, clearly labeled, and to let host applications refuse it |
+| Key held on the person's device by the host application's own software, with ML-DSA-44 and Ed25519 | Yes | Allowed |
+| Passkey with ML-DSA-44 or ML-DSA-65 | Yes | Allowed |
+| Passkey with ES256 | No | Allowed only if the host application's signing policy lists it. The checking tool always names it |
 
 In December 2026, most passkeys can't make quantum-safe signatures. [passkeys.dev](https://passkeys.dev/docs/reference/credential-managers/alg-support/) lists Dashlane as supporting ML-DSA-44, 1Password as having it in beta, Google as planning it, and Apple and Samsung as offering only ES256.
 
@@ -69,11 +93,53 @@ An ES256 signature made today keeps its value if a final round covers it: a forg
 
 ## Whose key it is
 
+The exact bytes are [below](#signing-keys-byte-by-byte).
+
 - **Adding a key** records a random code for the person, the public key, its type, and a signature made with the new key. The person's name stays in the host application's own records.
 - **Replacing a key** adds the new one, signed by the old one. If the old one is lost, another registered person vouches, or the entry says that nobody did.
 - **Withdrawing a key** takes effect from that entry. Earlier signatures stay valid. If it was stolen, the entry can say since when.
 
 An operator could still register a false key for Ana. So Ana should get proof of each key added under their name. The tool says "signed by the key added in entry 12", never "signed by Ana".
+
+**A key counts in the whole family,** like an idempotency key. So a new ledger after a restore doesn't need every key again. A key that was lost in the gap has to be added again.
+
+**A restore can also lose a withdrawal.** A stolen key would then count again. So the host application keeps its own list of withdrawn keys, somewhere that the restore doesn't touch. For each key it has the family, the reason, and since when it was stolen, if that is known. It adds a key to that list first, and only then records the withdrawal. After a restore or takeover:
+
+1. The host application gives Saligan the part of the list for that family. Until then, Saligan accepts no signature by a person in that family.
+2. From then on, Saligan refuses every key on that part of the list, even if its withdrawal isn't recorded again yet. Other registered keys work as before. A key that is withdrawn in one family still counts in any other family that has it, until it's withdrawn there too.
+3. The host application records the lost withdrawals again, with the details from the list. If withdrawals have to be signed, somebody whose key isn't on the list signs them.
+
+Saligan can't check if the list is complete, so this rests on the host application. No model covers it.
+
+### Signing keys, byte by byte
+
+A working draft. **Signing key added** (32,775):
+
+| Field | Bytes | Value |
+| --- | --- | --- |
+| Layout version | 2 | 1 |
+| Person | 16 | A random code. Only the host application's private records say who it is |
+| Type | 1 | As in the signing policy |
+| Public key | 2 + its length | As in a signature |
+| Website | 1 + its length | The domain that the passkey belongs to. A length of 0 for type 1 |
+| Vouched for by | 1 | 0: nobody. 1: an older key of the same person. 2: another registered person. For 1 and 2, the event must carry their signature |
+| Random bytes from the server | 32 | New for each key |
+| Authenticator data | 2 + its length | From the passkey, when it signs the proof below. A length of 0 for type 1 |
+| Client data | 2 + its length | The same |
+| Proof | 2 + its length | A signature by the new key |
+
+The proof covers `saligan/key/v1`, a zero byte, the family part of the ledger's name (16), the idempotency key (1 + its length), and the fields above from the layout version to the random bytes. A passkey signs the SHA-256 hash of that as its challenge. It shows that whoever added the key could use it.
+
+While signing is on for this kind of event, "nobody" is refused. While it is off, only "nobody" is possible, because [no signature is accepted then](#on-and-off). So a host application that wants an old key to sign for a new one has to turn signing on for added keys. The first keys are added while it is off, or someone who is already registered vouches for them.
+
+**Signing key withdrawn** (32,776):
+
+| Field | Bytes | Value |
+| --- | --- | --- |
+| Layout version | 2 | 1 |
+| Key | 32 | SHA-256 of the public key, as in what a person signs |
+| Reason | 1 | 1: replaced. 2: lost. 3: stolen. 4: the person no longer acts here. 5: something else |
+| Stolen since | 8 | Seconds since 1970, as somebody reported it. 0 if that isn't known, or for any other reason |
 
 ## One policy for all ledgers
 

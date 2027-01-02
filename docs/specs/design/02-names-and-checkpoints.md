@@ -80,7 +80,7 @@ With a register, witnesses watch the register and not every ledger. There are tw
 
 **No witness checks that each ledger in a round only grew.** tlog-witness says when a witness refuses, and a ledger that shrank isn't one of the reasons. The [checking tool](06-checking-tool.md#routine-checks) finds that instead, from the register's contents that Saligan witnesses keep. So it shows only once someone runs the tool.
 
-The register's contents reach a Saligan witness separately, because a tlog-witness request has no place for them. We propose that the server sends them first, and asks for a signature once the witness has them. A witness still has to sign if they are missing or don't match the checkpoint. It then says so to anyone who asks for its copy. How they are sent isn't settled.
+The register's contents reach a Saligan witness separately, because a tlog-witness request has no place for them. The server sends them first, through calls of our own, and asks for a signature once the witness has them. A witness still has to sign if they are missing or don't match the checkpoint. It then says so to anyone who asks for its copy. [11-witness-calls.md](11-witness-calls.md) describes the calls.
 
 **A checkpoint is final** once it has both of the server's signatures and enough witnesses have signed it. A witness saves a checkpoint before it signs, so those witnesses also hold it. Enough means **more than half of all the witnesses**, counting those that are away.
 
@@ -114,7 +114,7 @@ Any two groups of more than half share at least one witness. So two different hi
 | 5 | 3 | 2 | 1 | None |
 | 6 | 4 | 2 | 2 | 1 |
 
-A liar can hide a round, or sign two histories. It can't forge the server's signatures. With three witnesses, one liar is enough to let two histories pass or to hide a final round in a restore. A fourth one covers that, and five don't. We propose that only Saligan witnesses count, so that losing one witness doesn't lose the only copy of the register.
+A liar can hide a round, or sign two histories. It can't forge the server's signatures. With three witnesses, one liar is enough to let two histories pass or to hide a final round in a restore. A fourth one covers that, and five don't. Only Saligan witnesses count, because a standard witness can't keep the register's contents or [close an old register](11-witness-calls.md#closing-an-old-register). That alone doesn't promise a second copy of the contents, because a Saligan witness signs even if they haven't arrived. So the server [sends them again](11-witness-calls.md#handing-over-contents), and the checking tool names the witnesses that lack them. Standard ones may sign as extras.
 
 **Who the witnesses should be.** We strongly recommend witnesses that the operator doesn't control, run by different organizations. Saligan can count keys, but it can't tell who is behind them. So this is advice and not a rule.
 
@@ -131,23 +131,32 @@ Everything of Saligan's that is sent over a network is encrypted with TLS 1.3, u
 | Connection | Who sets it up | What happens without it |
 | --- | --- | --- |
 | Server and witness | Saligan | Refused |
-| A server's ledgers and a register on another server | Saligan. How they talk isn't settled | Refused |
+| A server's ledgers and a register on another server | Nobody yet. In version 0.1 a register and its ledgers [share one database](03-openings-and-register.md#the-register) | There is no such connection |
 | Server and outside list | The host application, which provides the list | Not allowed. Saligan can't always check |
 | Server and a database on another computer | The host application | Not allowed. Saligan can't always check |
 | Server and people's devices | The host application | Not allowed. Saligan can't always check |
 | Sending an export to an auditor | The operator | Not allowed. Saligan can't check. An export that is carried as a file needs protection of its own |
 
-In PostgreSQL, the operator sets [`ssl_min_protocol_version` to `TLSv1.3` and `ssl_groups` to `X25519MLKEM768`](https://www.postgresql.org/docs/current/runtime-config-connection.html), and allows only encrypted connections. The default groups don't include it, and it needs a version of OpenSSL that supports it. We haven't tried this yet.
+In PostgreSQL, the operator sets [`ssl_min_protocol_version` to `TLSv1.3` and `ssl_groups` to `X25519MLKEM768`](https://www.postgresql.org/docs/current/runtime-config-connection.html), and allows only encrypted connections. The default groups don't include it, and it needs a version of OpenSSL that supports it. PostgreSQL has this setting since version 18. Before that, it took [a single elliptic curve](https://www.postgresql.org/docs/17/runtime-config-connection.html). We haven't tried this yet.
 
 This matters most where events, their secrets or exports travel. Witnesses get no event contents, so there is less to hide from a listener.
 
 It hides what is sent, and it changes no fingerprint, checkpoint or other format. It doesn't make the ledger more tamper-evident, because that rests on the signatures and the witnesses' copies.
 
+## Where the server's keys are kept
+
+Saligan signs through a port, so it doesn't need to know where the keys are. The first adapter reads both private keys from a place that the host application names when it starts.
+
+- **Never in the same database as the ledgers,** and never in a backup of it. Otherwise whoever copies the database can sign as the server.
+- **Keys in hardware or in a key service** can come later, as another adapter. We haven't checked which of them can make ML-DSA-44 signatures.
+- **For both kinds of signature we use [aws-lc-rs](https://docs.rs/aws-lc-rs/latest/aws_lc_rs/signature/index.html).** Its version 1.20.0 offers ML-DSA-44 and Ed25519 in its stable interface. We also looked at [ml-dsa](https://docs.rs/ml-dsa/), which is written in Rust alone, but says that nobody independent has audited it. The [code for checkpoints](../c2sp.md) already uses aws-lc-rs, and its tests use ml-dsa to check the result. aws-lc-rs includes C and assembly code, so it is harder to build on some systems.
+- **The checking tool should also be tested with another library** than the one that signed. Otherwise one mistake in a library could hide itself.
+
 ## Changing the server's keys
 
-1. An entry names the new pair of public keys.
+1. An entry [names the new pair](03-openings-and-register.md#a-change-of-keys) of public keys. It is in the register, or in the ledger itself if there is no register.
 2. Every checkpoint that covers that entry is signed with both pairs, for as long as the old pair exists.
-3. The old pair is destroyed once a checkpoint with all four signatures is final and more than half of the witnesses have said that they moved to the new pair. The first alone isn't enough, because a witness can sign such a checkpoint with the old key, without having seen the entry. How a witness says that it moved isn't settled. After that, checkpoints are signed with the new pair only.
+3. The old pair is destroyed once a checkpoint with all four signatures is final and more than half of the witnesses have said that they moved to the new pair. The first alone isn't enough, because a witness can sign such a checkpoint with the old key, without having seen the entry. A witness says so in [its state](11-witness-calls.md#the-state). After that, checkpoints are signed with the new pair only.
 
 Signatures count as a pair: the checking tool needs both signatures of one pair that it trusts, and never one from each pair. It ignores a pair that it doesn't know. One whole pair is enough, because checkpoints from before and after the change carry only one. But if any signature from a pair that it knows is wrong, it refuses the checkpoint.
 

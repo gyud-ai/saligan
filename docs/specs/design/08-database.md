@@ -2,7 +2,7 @@
 
 These are the tables behind the storage port in [07-storage.md](07-storage.md), for PostgreSQL and for SQLite with or without SQLCipher. They live in the host application's own database, so that a change, its events and its entries are saved in one transaction. Another adapter may store the same things in its own way.
 
-**None of this SQL has been run.** It is here to show the shape. The versions to support aren't settled.
+**None of this SQL has been run.** It is here to show the shape. [07-storage.md](07-storage.md#the-first-adapters-postgresql-sqlcipher-and-sqlite) names the versions.
 
 ## The tables
 
@@ -15,7 +15,7 @@ These are the tables behind the storage port in [07-storage.md](07-storage.md), 
 | `checkpoint` | The text of each checkpoint the server signed | Never |
 | `checkpoint_signature` | Each signature line, from the server and the witnesses. One for each key | Never |
 | `round_line` | Each line of each round, in the register | Never |
-| `server_mark` | The random marks that help to find a copied server (proposed) | Never |
+| `server_mark` | The random marks that help to find a copied server. They need a model first | Never |
 | `owner_tag` | What opens an owner's tag, in the register | Can be deleted |
 
 - **Why three tables for one entry.** What stays forever and what can be deleted are kept apart. So the table of entries can refuse every edit.
@@ -87,7 +87,7 @@ CREATE TABLE saligan.event (
     ledger_id  bigint  NOT NULL,
     number     bigint  NOT NULL,
     format     integer NOT NULL CHECK (format BETWEEN 1 AND 65535),
-    saved_at   bigint  NOT NULL CHECK (saved_at > 0),   -- seconds since 1970, proposed
+    saved_at   bigint  NOT NULL CHECK (saved_at > 0),   -- seconds since 1970
     signatures bytea   NOT NULL DEFAULT ''::bytea,
     body       bytea   NOT NULL,
     secret     bytea   NOT NULL CHECK (octet_length(secret) = 32),
@@ -118,8 +118,8 @@ CREATE TABLE saligan.round_line (
     ledger_number  bigint   NOT NULL CHECK (ledger_number > 0),
     size           bigint   NOT NULL CHECK (size >= 0),
     root           bytea    NOT NULL CHECK (octet_length(root) = 32),
-    state          smallint NOT NULL CHECK (state IN (1, 2, 3, 4)),  -- open, closed, not heard from, failed
-    policy_version bigint   NOT NULL CHECK (policy_version BETWEEN 1 AND 4294967295),
+    state          smallint NOT NULL CHECK (state BETWEEN 1 AND 5),  -- open, closed, not heard from, failed, not yet confirmed
+    policy_version bigint   NOT NULL CHECK (policy_version BETWEEN 0 AND 4294967295),  -- 0: not opened yet
     PRIMARY KEY (register_id, round, ledger_number)
 );
 
@@ -235,7 +235,7 @@ CREATE TABLE saligan_event (
     ledger_id  INTEGER NOT NULL,
     number     INTEGER NOT NULL,
     format     INTEGER NOT NULL CHECK (format BETWEEN 1 AND 65535),
-    saved_at   INTEGER NOT NULL CHECK (saved_at > 0),   -- seconds since 1970, proposed
+    saved_at   INTEGER NOT NULL CHECK (saved_at > 0),   -- seconds since 1970
     signatures BLOB    NOT NULL DEFAULT x'',
     body       BLOB    NOT NULL,
     secret     BLOB    NOT NULL CHECK (length(secret) = 32),
@@ -261,6 +261,6 @@ Every connection must set these, because SQLite doesn't store them all in the fi
 
 ## Deleting contents
 
-In one transaction: lock the ledger, check the event against its entry, add the entry that records the deletion, and delete the row in `event`.
+In one transaction: lock the ledger that the family has in use, check the event against its entry, add [the entry that records the deletion](01-entries.md#a-deletion-byte-by-byte), and delete the row in `event`. The event may be in an earlier ledger of the family, which is closed and takes no new entries.
 
 **Deleting a row doesn't erase every copy.** In PostgreSQL, old row versions stay until a vacuum, and the write-ahead log, replicas and backups keep copies for longer. In SQLite, copies can stay in the write-ahead log and in backups. The secret is copied along with the event, so a backup that holds both can still open the seal. The documentation must tell operators how long their own copies live.

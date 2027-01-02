@@ -2,7 +2,7 @@
 
 ## The decisions behind this
 
-Each of these questions has a decision record. The record says what we chose, why, and what else we considered. A maintainer has accepted all ten. They can still change, through a new record, if a review finds a good reason.
+Each of these questions has a decision record. The record says what we chose, why, and what else we considered. A maintainer has accepted all of them. They can still change, through a new record, if a review finds a good reason.
 
 | Question | Decision record | Details |
 | --- | --- | --- |
@@ -17,36 +17,68 @@ Each of these questions has a decision record. The record says what we chose, wh
 | Storage behind a port | [Record](../../adr/accepted/architecture/2027-01-01-keep-storage-behind-a-port.md) | [07](07-storage.md) |
 | The first adapters | [Record](../../adr/accepted/architecture/2027-01-01-start-with-postgresql-and-sqlcipher-adapters.md) | [07](07-storage.md) |
 
-Everything else in these files is a proposal, including the details of those decisions.
+The maintainer has also chosen [answers to most of the questions that were open](#answers-chosen-by-the-maintainer). Everything else in these files is a proposal, including the details of those decisions.
+
+## Version 0.1 is kept small
+
+The maintainer chose this on 1 January 2027. All of it can be looked at again after version 0.1.
+
+- Rounds are held once an hour by default.
+- People need a connection to sign.
+- There are no timestamps from outside services.
+- Saligan doesn't encrypt events itself. SQLCipher encrypts its whole database. With PostgreSQL, the operator has to encrypt the disk and the backups.
+
+## Answers chosen by the maintainer
+
+These questions were open. The maintainer chose these answers on 2 and 3 January 2027.
+
+**They settle the direction, and not the details.** Most of them haven't been modeled or tried. The exact bytes are a working draft. They are frozen only after worked examples and a review by an outside expert.
+
+Some of the answers would be costly to undo. Those have a decision record, which stays proposed until the maintainer accepts its text:
+
+- [Save the server's time with every event](../../adr/proposed/data/2027-01-02-save-the-servers-time-with-every-event.md)
+- [Count only Saligan witnesses](../../adr/proposed/security/2027-01-03-count-only-saligan-witnesses.md)
+- [Use two separate signatures for device keys and approvals](../../adr/proposed/security/2027-01-03-sign-twice-with-device-keys-and-approvals.md)
+- [Allow passkeys that aren't quantum-safe only by policy](../../adr/proposed/security/2027-01-03-allow-weaker-passkeys-only-by-policy.md)
+- [Keep the server's signing keys outside the ledgers' database](../../adr/proposed/security/2027-01-03-keep-signing-keys-outside-the-database.md)
+- [Take back the newest round that the server signed](../../adr/proposed/data/2027-01-03-take-back-the-newest-signed-round.md)
+
+| Question | Answer | Details |
+| --- | --- | --- |
+| Should every event have a time? | Yes, from the server's own clock. It is a claim and no proof | [01](01-entries.md#times-and-work-that-arrives-late) |
+| May a standard witness count? | No. Only Saligan witnesses count. Standard ones may sign as extras | [02](02-names-and-checkpoints.md#witnesses) |
+| May the time between rounds be changed? | Yes, from 5 minutes to 24 hours. Each round says when the next one is due. No early rounds after a number of entries | [03](03-openings-and-register.md#the-register) |
+| How long may a ledger stay unconfirmed? | There is no limit. The tool shows how long it has been | [05](05-restarts.md#confirmed-later) |
+| Passkeys that aren't quantum-safe? | Only if the host application's policy lists them. The tool always names them | [04](04-signing.md#which-signatures) |
+| The missing bytes? | A working draft for deletions, confirmations, key changes, signing keys, signatures and the owner's tag | [01](01-entries.md#a-deletion-byte-by-byte), [03](03-openings-and-register.md#a-change-of-keys), [04](04-signing.md#the-signatures-byte-by-byte) |
+| The export's format, and who gets secrets? | One file of records, with or without contents. The operator decides who gets which | [10](10-export.md) |
+| How do several servers pass sizes to one register? | Not in version 0.1. A register and its ledgers share one database | [03](03-openings-and-register.md#the-register) |
+| Wait for a stable tlog-proof? | No. Receipts use the export's format, and tlog-proof can be added later | [10](10-export.md#receipts) |
+| Where are the signing keys, and which library signs? | Behind a port, and never in the ledgers' database. aws-lc-rs | [02](02-names-and-checkpoints.md#where-the-servers-keys-are-kept) |
+| Which databases? | PostgreSQL 18 and 19, and SQLCipher from 4.22.0. Plain SQLite is tested but not promised | [07](07-storage.md#the-first-adapters-postgresql-sqlcipher-and-sqlite) |
+| Should an opening say if changes and entries are saved together? | Yes, in one byte | [03](03-openings-and-register.md#the-opening-byte-by-byte) |
+| One combined signature for device keys and approvals? | No. Two separate ones in version 0.1, as in checkpoints | [04](04-signing.md#the-signatures-byte-by-byte) |
+| Use marks to find copied servers? | Yes, checked at the start, when an owner is added and before each round. A model comes first. If it shows a problem, version 0.1 does without marks and says so | [05](05-restarts.md#marks-to-find-a-copied-server) |
+| May a server start when it can't reach the outside list? | Yes, for the owners it already has. It saves, but signs nothing. New owners wait, and after a known restore or takeover everyone does. Operators can switch on a stricter rule. This needs a model first too | [05](05-restarts.md#when-the-list-cant-be-reached-at-the-start) |
+| Where is it kept whose ledger is whose? | As a keyed code beside each name on the outside list | [05](05-restarts.md#whose-ledger-it-was) |
+| May a restored register take back a round that isn't final? | Yes. If a signature is missing, a person finds it or leaves the round out, and the confirmation records that | [05](05-restarts.md#if-the-register-is-restored) |
+| How do the register's contents reach the witnesses? | Through calls of our own, next to C2SP's | [11](11-witness-calls.md) |
+| How often should the tool run? | We advise a short check each day and a full one at least each month | [06](06-checking-tool.md#routine-checks) |
+| What follows after a ledger is marked failed? | Only that ledger is replaced. The others don't start again. How it works is [still open](#open) | [03](03-openings-and-register.md#the-register) |
+| How does an unconfirmed ledger appear in a round? | With a state of its own and its old size | [03](03-openings-and-register.md#the-registers-own-events) |
+| What does a single ledger without a register wait for? | For more than half of the witnesses to answer, like a register | [05](05-restarts.md#confirmed-later) |
 
 ## Open
 
-1. Who the witnesses should be, and what we advise about their independence, which Saligan can't check. At least three are needed, and more than half must sign. We suggest four, because with three none may lie.
-2. Whether a standard witness may count toward those that must sign. It makes the same checks as a Saligan witness, but keeps no copy of the register's contents.
-3. How often to hold a round, and whether to hold one early after a set number of entries. Whatever comes after the last final round isn't fully protected from outside.
-4. How long a ledger may stay unconfirmed, or new signing rules may wait for a final round, before that counts as a failure. Also how to count the final rounds that a ledger has for adopting new signing rules. [04](04-signing.md#one-policy-for-all-ledgers) lists what the count has to get right. It needs a model first, and the model has to include repeated restarts of the register. If each round listed the earlier ones that the server knew to be final (see 21), the count might not need the witnesses' clocks.
-5. Whether to allow passkeys that aren't quantum-safe.
-6. The exact bytes of confirmations, key changes, deletions and signing-key events, the label of the owner's tag, and how signatures are laid out inside an event.
-7. The export's format, and who may get events with their secrets.
-8. How several servers' ledgers pass their sizes and hashes to one register safely.
-9. Whether to wait for a stable tlog-proof.
-10. Where signing keys are kept, and which library makes ML-DSA-44 signatures.
-11. Which versions of PostgreSQL and SQLCipher to support, and whether to promise support for plain SQLite.
-12. Whether to use timestamps from outside services as well.
-13. Whether and when an outside expert reviews the design before the formats are frozen.
-14. Whether an opening should say if the host application's changes and the entries were saved together. The first adapters always save them together, but others may not, and an opening can't be changed later.
-15. Whether Saligan's format gets a time saved for every event. We propose it. It can't be added later to entries that are already made.
-16. Whether people can sign while offline, and how. We propose that the first version needs a connection.
-17. Whether people's device keys and the approvals of signing rules should use the combined ML-DSA-44 and Ed25519 signature of [RFC 10073](https://www.rfc-editor.org/info/rfc10073), instead of two separate ones. Checkpoints keep two, because C2SP defines no combined type.
-18. Whether an adapter should encrypt events and their secrets itself, and who would keep the keys.
-19. Whether to use marks to find copied servers, how often to make them, and how a host application that often has no connection can start.
-20. Where to keep the record of whose ledger is whose, so that a restore can't lose it and whoever runs the outside list doesn't learn it.
-21. Whether each round should carry the witnesses' signatures that made an earlier round final. An auditor could then see in the register itself which rounds were final, and a restored server could tell for each round whose signatures a later round already holds. It still couldn't tell for the newest ones. With three ML-DSA-44 signatures and hourly rounds, that adds about 64 MB a year. It would change what a round holds, so it has to be settled before the formats are frozen. We have no model of it.
-22. Whether a restored register may take back a round that isn't final, as we propose, and what a person does when that round has only one of the server's two signatures.
-23. How the register's contents reach the witnesses, and how a witness says that it doesn't have them, or that it moved to the server's new keys.
-24. How often to run the checking tool, and how often in full. We suggest a short check once a day. Also what the tool saves between checks, and how an operator gives out only what is new.
-25. What follows after a round marks a ledger as failed: whether it always has to start again, and what happens after a false alarm.
-26. How a ledger that isn't confirmed yet appears in a round, and what a single ledger without a register waits for before it records what was lost.
+1. **Who the first witnesses will be.** At least three are needed. We suggest four, run by different organizations that the operator doesn't control.
+2. **When an outside expert reviews the design,** and who that is. It has to happen before the formats are frozen.
+3. **How to count the final rounds that a ledger has for adopting new signing rules.** [04](04-signing.md#one-policy-for-all-ledgers) lists what the count has to get right. It needs a model first, and the model has to include repeated restarts of the register.
+4. **Whether each round should carry the witnesses' signatures that made an earlier round final.** An auditor could then see in the register itself which rounds were final, and the count in 3 might not need the witnesses' clocks. With three ML-DSA-44 signatures and hourly rounds, that adds about 64 MB a year. We propose to leave it out unless the model for 3 shows that it's needed. It changes what a round holds, so it has to be settled before the formats are frozen.
+5. **Whether the rules for changing keys hold** when a server or a witness lies. That needs a model too.
+6. **What a new register takes back after the server's keys were stolen,** or after a witness was given [a false checkpoint](02-names-and-checkpoints.md#if-a-witness-holds-a-false-checkpoint).
+7. **How a failed ledger is replaced.** Only that ledger is replaced, and the others go on. Still to settle are the steps, what the checking tool says about the other ledgers, and what the formats need for it. It has to be settled before the formats are frozen.
+8. **How a ledger records that it saved changes while the outside list couldn't be reached,** so that the checking tool can show that stretch. This may need a field, so it has to be settled before the formats are frozen.
+9. **What comes after version 0.1:** signing while offline, one register over several databases, a host application that often has no connection, outside timestamps, and encryption by an adapter.
 
 ## Hard to change later
 
@@ -88,12 +120,14 @@ For each finding, please say which file and section it is in, what goes wrong wi
 
 ## Sources
 
-Read on 28 December 2026:
+Read on 28 December 2026, unless the table says otherwise:
 
 | Source | State |
 | --- | --- |
 | [signed-note](https://c2sp.org/signed-note@v1.1.0), [tlog-checkpoint](https://c2sp.org/tlog-checkpoint@v1.1.0), [tlog-cosignature](https://c2sp.org/tlog-cosignature@v1.1.0), [tlog-witness](https://c2sp.org/tlog-witness@v1.1.0) | Version 1.1.0, 7 October 2026 |
-| [tlog-proof](https://c2sp.org/tlog-proof), [tlog-policy](https://c2sp.org/tlog-policy) | No stable version |
+| [tlog-proof](https://c2sp.org/tlog-proof), [tlog-policy](https://c2sp.org/tlog-policy) | No released version. Checked again on 2 January 2027 |
+| [tlog-mirror](https://c2sp.org/tlog-mirror) | Version 0.1.0. Read on 2 January 2027 |
+| [RFC 10073](https://www.rfc-editor.org/info/rfc10073), combined ML-DSA signatures | November 2026. We read the parts on sizes and labels on 2 January 2027 |
 | [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final), ML-DSA | Final. NIST lists minor corrections for a later update. We read the page about it, not the full text |
 | [FIPS 198-1](https://csrc.nist.gov/pubs/fips/198-1/final), HMAC | Listed as final. NIST has proposed to move it to SP 800-224. We read the page, not the full text |
 | [RFC 9162](https://www.rfc-editor.org/info/rfc9162/) | Replaces RFC 6962, but C2SP's checkpoint text still points to RFC 6962, so we follow that. We compared neither in full |
