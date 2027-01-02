@@ -39,7 +39,7 @@ Even when it works as planned, Saligan won't:
 
 | What | How | Today |
 |---|---|---|
-| The ledger's rules, including crashes, witnesses and restores | Modeled in TLA+ before we build them | Four [models](models/README.md) cover, at small sizes and one at a time, crashes and restores, a server or witness that lies, a change of the server's keys, and new signing rules |
+| The ledger's rules, including crashes, witnesses and restores | Modeled in TLA+ before we build them | Five [models](models/README.md) cover, at small sizes and one at a time, crashes and restores, one ledger that fails and its repair, a server or witness that lies, a change of the server's keys, and new signing rules |
 | Hash trees | Another project's examples, and a comparison with Go's library | Examples with up to 8 entries, and every root hash and proof up to 100 entries |
 | Checkpoints and their signatures | The standards' own examples, and another project's tool | One example in each of two standards, and one checkpoint each way with [Torchwood](https://github.com/FiloSottile/torchwood). [What is covered](docs/specs/c2sp.md) |
 | Fingerprints | The standards' own examples, and another project's tool | Not started |

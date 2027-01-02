@@ -1,17 +1,18 @@
 # TLA+ models
 
-These models check Saligan's rules before they are built. There are four:
+These models check Saligan's rules before they are built. There are five:
 
 | Model | What it asks |
 | --- | --- |
 | [Register.tla](#the-register-in-everyday-trouble) | Do the register and its ledgers stay in step through crashes, outages and restores? |
+| [Repair.tla](#one-ledger-that-fails) | Can one failed ledger start again, and be repaired, while the others go on? |
 | [Lies.tla](#a-server-or-a-witness-that-lies) | What can a server or a witness that lies get away with? |
 | [Keys.tla](#a-change-of-the-servers-keys) | Does a change of the server's keys leave anyone behind, or let a thief in? |
 | [Policy.tla](#when-new-signing-rules-must-take-effect) | When can we say that a ledger is late in adopting new signing rules? |
 
-They are separate. No model puts a liar, a change of keys and a crash together.
+They are separate. No model puts a liar, a change of keys and a crash together, and the repair of one ledger isn't combined with a restart of everything.
 
-**A model describes a design. No code has been compared with it, because there is none yet.** A clean search means that nothing failed in the model, at the sizes given here, and nothing more. The design itself is still a proposal.
+**A model describes a design. No code has been compared with it, because the code for these rules isn't written yet.** A clean search means that nothing failed in the model, at the sizes given here, and nothing more. The design itself is still a proposal.
 
 ## The register in everyday trouble
 
@@ -79,6 +80,72 @@ Two more things came up:
 
 - **A ledger that isn't confirmed yet needs a line too.** Every round lists every number, but a ledger that isn't confirmed shouldn't be in a signed summary. The model gives it a line that says "waiting", with its old size.
 - **A restored database can forget an owner.** If the copy is older than that owner's first ledger, the owner's next ledger gets a new family, and nothing in it mentions the lost one. Only the register's line still shows that there was a ledger. The model reaches this case, and no rule here solves it.
+
+## One ledger that fails
+
+`Register.tla` starts every ledger again after trouble. `Repair.tla` asks whether it is enough to replace only the ledger that failed, and to repair the old one later. This is a proposal, and the design doesn't say it yet.
+
+Part of the database quietly goes back to an older state, or loses entries. That can touch several ledgers at once, and can happen twice. The next round finds a ledger that no longer fits its last line, and marks it as failed. Then:
+
+1. That ledger closes, and another takes its place. The others go on.
+2. The server checks each of the others again, from its entries.
+3. Each ledger gets an **uncertain stretch**: numbers that may have belonged to other entries, which are gone.
+4. The failed ledger may be repaired in a separate copy, if that copy matches every round. The damaged original stays.
+
+| It covers | It doesn't cover |
+| --- | --- |
+| Several ledgers that fail together or one after another, also during the check in step 2 | Damage to the register, to a closed ledger or to a repaired copy |
+| A replacement that fails too | A restart of everything, before or after a repair |
+| Entries that are gone while their saved hashes are still there | Servers or witnesses that lie, copied servers, and the outside list |
+| A repair from any state that the ledger had, before or after the damage | A repair put together from several copies |
+| Changes that are sent again, before and after a repair | Who opens the next ledger, so also when the server stops and waits for a person |
+| Contents that were deleted, before and after a repair | Contents that stay in the damaged original, or that the damage brings back in a ledger in use |
+
+Every round counts as final here, and the register is never damaged.
+
+| Promise | In plain words |
+| --- | --- |
+| LinesOnlyGrow | A ledger's line never shrinks and never changes what it said |
+| FailureOnRecord | Every ledger that closed has a round that says it failed |
+| OthersGoOn | A ledger stops only because a round marked it as failed |
+| LossShows | If the failed ledger lacks something that a round covers, the next ledger's opening shows it |
+| RecordedIsLast | What the new ledger recorded as the old one's last line stays the last |
+| FoundTogether | Once the others are checked, none of them is behind the failure round's line or has entries missing without being marked, unless it was damaged later |
+| CheckFinds | A ledger that passes that check holds what its newest line and its saved hashes say |
+| LossIsNamed | Once the damage is found in one ledger, every entry that it took from any ledger is covered by a round or lies in an uncertain stretch |
+| LeftIsNamed | So does every entry that only the damaged original has |
+| RepairIsProven | A repaired copy holds exactly what the rounds covered |
+| CountedOnce | No change is counted twice |
+| AnswerIsTrue | If the server says that a change was saved already, that change counts |
+| DeletedStaysGone | A repaired copy never has the contents of a change that was deleted |
+
+**With exact enough rules, replacing only the failed ledger broke no promise. The plan alone did.** Each rule below was missing from the plan, or the plan said something narrower. Without it, a promise breaks.
+
+**The uncertain stretch**
+
+- **It has no last number** (`OpenEnd`). The plan ended it at the last entry that the failure round covers. But say a ledger had entries 1 to 5, and the last round covered 3. The damage takes 4 and 5, and nothing new is saved before the failure round. That round covers 3 again, so the stretch would be empty, and a later entry would take number 4. Instead, each ledger's stretch is every number after its start that was given out before the failure round.
+- **It begins at the last full round** (`From`), which is a round that read every entry. The plan began it at the round before the failure. But a round that trusts saved hashes can pass a ledger whose entries are gone. Then the damage is older than the last round. Starting earlier only when the failed ledger shows missing entries isn't enough either, because a second damage can hide the signs of the first.
+- **In the failed ledger, it begins where the entries leave the last line** (`NameBranch`). That ledger went on after the damage, so new changes may have numbers that a round already gave to others. But it never begins later than the last full round (`StartEarly`), because that ledger may have been damaged once before, unnoticed.
+
+**The check of the other ledgers**
+
+- **It compares with the newest line,** and not with the one before the failure (`CheckNewest`).
+- **It compares the entries with the saved hashes too** (`CheckSaved`). Otherwise an entry that is missing after the last line isn't noticed.
+- **An opening says what the entries still give,** and not what the saved hashes say (`ReachEntries`). Otherwise it can hide the loss.
+
+**The repair**
+
+- **It ends at the last line** (`CutAtLine`). A copy may hold more, but no round shows that the rest is real.
+- **It names the changes that were saved again in the meantime** (`NameRepeats`), so that they count once. If another repair already named the entry in this copy, it names none for it (`NameOnce`). Otherwise two repairs for the same owner can name each other's entry, and the change counts nowhere.
+- **In a failed ledger, only entries that a round covers count as saved** (`ProvenOnly`). Otherwise a change that is sent again is refused, because the damaged original has it, and then it isn't in the repaired copy.
+- **It follows the host application's own list of deletions** (`DeletedList`). The damage can take the record of a deletion too.
+- **A deletion reaches every entry with the same idempotency key** (`DeleteByKey`), also in the repaired copy and after the repair (`DeleteReaches`). Otherwise a change that was saved twice and deleted once comes back with the repair. If the key was deleted as well, this can't work, and the model leaves that out.
+
+**What it can't do**
+
+- **Nothing says which entries of an uncertain stretch are wrong.** Another ledger can lose entries that no round covers, use their numbers again, and look sound (`CaseNumberUsedAgain`). Only the stretch says so.
+- **Some damage is never found.** If no ledger falls behind its last line and no entry is visibly missing, every ledger fits, and nothing is named (`CaseNeverFound`).
+- **The stretch is as long as the time since the last full round.** Without full rounds, it starts at each ledger's first entry.
 
 ## A server or a witness that lies
 
@@ -210,6 +277,31 @@ The last two searched only the promises that hold without those rules: all but R
 **Each of the 12 cases that matter was reached,** such as a restore in the middle of a round, a register that forgot a ledger that is still in use, and a ledger that grew back to the same size with other entries.
 
 **Larger sizes aren't shown to be safe.** A search with two restores in one database, 3 entries and 2 rounds was too large to finish, and was stopped. Two owners were searched with one restore only. Nothing was searched with more than three witnesses.
+
+### Repair
+
+**Every state of each setup below was searched, and no promise broke.** All rules were on. "Damage" is how often part of the database goes back or loses entries.
+
+| Owners | Entries | Ledgers | Rounds | Damage | Deletions | Different states |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 3 | 3 | 5 | 2 | 1 | 3,318,561 |
+| 1 | 4 | 3 | 5 | 2 | 1 | 38,805,115 |
+| 2 | 4 | 3 | 3 | 1 | 1 | 2,691,622 |
+| 2 | 5 | 3 | 3 | 1 | None | 6,632,374 |
+| 2 | 3 | 4 | 3 | 2 | None | 2,705,846 |
+| 2 | 3 | 4 | 3 | 2 | 1 | 4,815,248 |
+| 2 | 4 | 3 | 3 | 2 | None | 21,771,472 |
+| 2 | 4 | 4 | 3 | 2 | None | 41,714,082 |
+| 3 | 4 | 5 | 3 | 1 | None | 15,218,443 |
+| 3 | 3 | 5 | 3 | 2 | None | 19,925,884 |
+
+Entries, ledgers and the rest are the most that a search allows. A ledger that takes another's place counts as one more.
+
+**Each rule was switched off,** and a promise broke each time. So did the two other starts of the uncertain stretch. [runs.txt](runs.txt) says which promise belongs to which rule. `StartEarly` and `NameOnce` were added late, because the first searches of the larger setups broke a promise without them.
+
+**Each of the 9 cases that matter was reached,** such as damage during the check of the other ledgers, a replacement that fails too, and two repairs for one owner.
+
+**Larger sizes aren't shown to be safe.** Two of the gaps showed only in the larger setups, so others may still be hidden. Deletions were searched with two owners at the most, and two deletions never.
 
 ### Lies, Keys and Policy
 

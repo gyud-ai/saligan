@@ -42,7 +42,7 @@ one() {
     sed -e 's/ RecordedIsLast//' -e 's/ OpenIsChecked//' "$dir/run.cfg" > "$dir/next.cfg"
     mv "$dir/next.cfg" "$dir/run.cfg"
   elif [[ "$expect" != clean ]]; then
-    case "$expect" in NewHasNumber | RoundsListAll | SignsWhatFits | CaseLateFinal) kind=PROPERTY ;; esac
+    case "$expect" in NewHasNumber | RoundsListAll | SignsWhatFits | CaseLateFinal | OthersGoOn | CheckFinds) kind=PROPERTY ;; esac
     sed -e '/^PROPERTIES /d' -e "s/^INVARIANTS .*/$kind $expect/" "$dir/run.cfg" > "$dir/next.cfg"
     mv "$dir/next.cfg" "$dir/run.cfg"
   fi
@@ -69,7 +69,7 @@ WORK="$(mktemp -d "${TMPDIR:-/tmp}/saligan-tlc.XXXXXX")"
 export WORK
 trap 'rm -rf "$WORK"' EXIT
 models=
-for model in ${MODELS:-Register Lies Keys Policy}; do
+for model in ${MODELS:-Register Lies Keys Policy Repair}; do
   [[ -f "$model.cfg" ]] || { echo "there is no model called $model" >&2; exit 1; }
   models="${models:+$models|}$model"
 done

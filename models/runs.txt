@@ -137,3 +137,53 @@ Policy case-deadline CaseDeadline MaxRounds=5
 Policy case-after-restart CaseAfterRestart MaxRestarts=1
 Policy case-late-final CaseLateFinal MaxRounds=3
 Policy case-never-due CaseNeverDue MaxRestarts=1
+
+# ---- Repair ----
+# Every state
+Repair all-one-owner-short clean Owners=1 MaxDamage=2 MaxRounds=5 MaxEntries=3 MaxDeletes=1
+Repair all-one-owner clean Owners=1 MaxDamage=2 MaxRounds=5 MaxDeletes=1
+Repair all-one-damage clean MaxDeletes=1
+Repair all-five-entries clean MaxEntries=5
+Repair all-two-damages-short clean MaxDamage=2 MaxEntries=3 MaxLedgers=4
+Repair all-two-damages-deletes clean MaxDamage=2 MaxEntries=3 MaxLedgers=4 MaxDeletes=1
+Repair all-two-damages clean MaxDamage=2
+Repair all-two-damages-four-ledgers clean MaxDamage=2 MaxLedgers=4
+Repair all-three-owners clean Owners=3 MaxLedgers=5
+Repair all-three-owners-two-damages clean Owners=3 MaxDamage=2 MaxLedgers=5 MaxEntries=3
+
+# Each rule of the plan switched off
+Repair no-OneOnly OthersGoOn OneOnly=FALSE
+Repair no-CompareLine LinesOnlyGrow CompareLine=FALSE
+Repair no-MarkFirst FailureOnRecord MarkFirst=FALSE
+Repair no-Recheck FoundTogether Recheck=FALSE
+Repair no-MatchRounds RepairIsProven MatchRounds=FALSE
+Repair no-OneCopy CountedOnce OneCopy=FALSE
+Repair no-FollowDeleted DeletedStaysGone MaxDeletes=1 FollowDeleted=FALSE DeletedList=FALSE
+
+# Each rule that was added because of this model switched off
+Repair no-CheckNewest CheckFinds MaxDamage=2 CheckNewest=FALSE
+Repair no-CheckSaved CheckFinds MaxDamage=2 CheckSaved=FALSE
+Repair no-ReachEntries LossShows ReachEntries=FALSE
+Repair no-OpenEnd LossIsNamed OpenEnd=FALSE
+Repair from-round LossIsNamed From=\"round\"
+Repair from-shows LossIsNamed MaxDamage=2 MaxEntries=5 From=\"shows\"
+Repair no-NameBranch LeftIsNamed NameBranch=FALSE
+Repair no-StartEarly LossIsNamed MaxDamage=2 StartEarly=FALSE
+Repair no-ProvenOnly AnswerIsTrue ProvenOnly=FALSE
+Repair no-CutAtLine RepairIsProven CutAtLine=FALSE
+Repair no-NameRepeats CountedOnce NameRepeats=FALSE
+Repair no-NameOnce AnswerIsTrue Owners=1 MaxDamage=2 MaxRounds=5 MaxEntries=3 NameOnce=FALSE
+Repair no-DeletedList DeletedStaysGone MaxDeletes=1 DeletedList=FALSE
+Repair no-DeleteByKey DeletedStaysGone MaxDeletes=1 DeleteByKey=FALSE
+Repair no-DeleteReaches DeletedStaysGone MaxDeletes=1 DeleteReaches=FALSE
+
+# Each case is reached
+Repair case-two-together CaseTwoTogether
+Repair case-fails-in-check CaseFailsInCheck
+Repair case-damage-in-check CaseDamageInCheck MaxDamage=2
+Repair case-replacement-fails CaseReplacementFails MaxDamage=2
+Repair case-both-repaired CaseBothRepaired Owners=1 MaxDamage=2 MaxRounds=5
+Repair case-sent-again CaseSentAgain
+Repair case-deleted-in-repair CaseDeletedInRepair MaxDeletes=1
+Repair case-number-used-again CaseNumberUsedAgain
+Repair case-never-found CaseNeverFound
