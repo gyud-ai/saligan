@@ -156,7 +156,7 @@ A ledger may adopt new rules once the server knows that a round that covers them
 
 **With three or four witnesses, the deadline is the fourth final round that covers the new rules.** With three witnesses, the third is too early. Each of three rounds can be final while the server knows that of none, because the last answers haven't arrived yet.
 
-**More witnesses can need a later deadline.** With five, the fourth round is too early too. We think the number is all witnesses, less a majority, plus three: four for three or four witnesses, and five for five or six. We worked that out by hand. Complete searches confirm that the fourth round is enough for three and for four witnesses, and nothing more.
+**More witnesses can need a later deadline.** With five, the fourth round is too early too. We think the number is all witnesses, less a majority, plus three: four for three or four witnesses, and five for five or six. We worked that out by hand. Complete searches confirm that the fourth round is enough for three and for four witnesses, and the fifth for five. Nothing is searched for six.
 
 This uses a rule of the public protocol: a request has to name the witness's last checkpoint (`NamesLast`). It also needs the server to ask for signatures on its newest round only (`NewestOnly`).
 
@@ -179,7 +179,7 @@ You need Java 11 or newer and `tla2tools.jar`, which the [TLA+ project](https://
 TLA2TOOLS_JAR=<path to tla2tools.jar> ./check.sh
 ```
 
-`./check.sh quick` leaves out the searches through every state, which take longest. `MODELS="Lies Keys"` runs only those models. [runs.txt](runs.txt) lists every run.
+`./check.sh quick` leaves out the searches through every state, which take longest. The one with five witnesses took 17 hours on one core. `MODELS="Lies Keys"` runs only those models. [runs.txt](runs.txt) lists every run.
 
 ## Results
 
@@ -233,6 +233,7 @@ The last two searched only the promises that hold without those rules: all but R
 | Policy | 3, 2 sign | 6 rounds | 3,077,591 |
 | Policy | 4, 3 sign | 5 rounds | 6,018,768 |
 | Policy | 4, 3 sign, one lies | 5 rounds, and all four signatures to count | 201,252 |
+| Policy | 5, 3 sign | 5 rounds, and the fifth is the deadline | 128,138,506 |
 | Policy | 3, 2 sign | 5 rounds, 1 restore | 11,339,761 |
 | Policy | 3, 2 sign | 4 rounds, 2 restores | 6,483,544 |
 
@@ -240,4 +241,4 @@ Every search in Lies had at most two rounds, one ledger with up to two entries, 
 
 **Each rule was switched off,** and a promise broke each time, except for the one about overlapping changes of keys. **Each of the 14 cases that matter was reached,** such as a witness that missed two changes, and a deadline after a restore.
 
-**Larger sizes aren't shown to be safe.** A search of Policy with two restores and 5 rounds was too large, and was stopped. That five witnesses can use the fifth round hasn't been shown by a complete search. Nothing is shown for more rounds, more restores and more witnesses than the table lists.
+**Larger sizes aren't shown to be safe.** A search of Policy with two restores and 5 rounds was too large, and was stopped. With five witnesses, every state was searched for 5 rounds, without a restore and without a witness that lies. The fifth round was late enough there. Nothing is shown for more rounds, more restores and more witnesses than the table lists.

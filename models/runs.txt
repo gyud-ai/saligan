@@ -118,6 +118,7 @@ Keys case-later-theft CaseLateTheft LateTheft=TRUE
 Policy all-three-witnesses clean MaxRounds=6
 Policy all-four-witnesses clean Witnesses={w1,w2,w3,w4} Need=3 Sure=3
 Policy all-four-witnesses-one-lies clean Witnesses={w1,w2,w3,w4} Liars={w4} Need=3 Sure=4
+Policy all-five-witnesses clean Witnesses={w1,w2,w3,w4,w5} Need=3 Sure=3 Count=5
 Policy all-one-restart clean MaxRestarts=1
 Policy all-two-restarts clean MaxRestarts=2 MaxRounds=4
 

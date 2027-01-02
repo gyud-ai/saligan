@@ -32,7 +32,8 @@ restore that loses the new rules altogether, several new versions at once, and w
 finishes. Witnesses that lie are covered only by Liars: they sign anything, and the server never learns it.
 
 Checked for: three witnesses and up to 6 rounds, or 5 rounds and one restore, or 4 rounds and two. Four
-witnesses, also if one lies, and 5 rounds without a restore. README.md lists the setups.
+witnesses, also if one lies, and 5 rounds without a restore. Five witnesses, Count = 5 and 5 rounds
+without a restore. README.md lists the setups.
 *)
 EXTENDS Naturals, FiniteSets, TLC
 
