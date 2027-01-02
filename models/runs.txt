@@ -1,55 +1,140 @@
-# The runs of check.sh: a name, what must happen, and changes to Register.cfg.
+# The runs of check.sh: a model, a name, what must happen, and changes to the model's .cfg file.
+
+# ---- Register ----
 
 # Every state
-all-one-owner-two-databases clean Owners={o1}
-all-one-owner-one-database clean Owners={o1} Shared=TRUE
-all-two-owners-two-databases clean MaxSilent=0 MaxEntries=3 MaxNames=2
-all-two-owners-one-database clean Shared=TRUE MaxSilent=0 MaxEntries=3 MaxRounds=1
-all-two-restores-two-databases clean Owners={o1} MaxSilent=0 MaxEntries=3 MaxBack=2 MaxCopies=2
-all-two-restores-one-database-short clean Owners={o1} Shared=TRUE MaxSilent=0 MaxEntries=3 MaxRounds=1 MaxBack=2 MaxCopies=2
-all-two-restores-one-database clean Owners={o1} Shared=TRUE MaxSilent=0 MaxEntries=2 MaxBack=2 MaxCopies=2
-all-as-designed-two-databases designed Owners={o1} MarkFrozen=FALSE WaitClosed=FALSE
-all-as-designed-one-database designed Owners={o1} Shared=TRUE MarkFrozen=FALSE WaitClosed=FALSE
+Register all-one-owner-two-databases clean Owners={o1}
+Register all-one-owner-one-database clean Owners={o1} Shared=TRUE
+Register all-two-owners-two-databases clean MaxSilent=0 MaxEntries=3 MaxNames=2
+Register all-two-owners-one-database clean Shared=TRUE MaxSilent=0 MaxEntries=3 MaxRounds=1
+Register all-two-restores-two-databases clean Owners={o1} MaxSilent=0 MaxEntries=3 MaxBack=2 MaxCopies=2
+Register all-two-restores-one-database-short clean Owners={o1} Shared=TRUE MaxSilent=0 MaxEntries=3 MaxRounds=1 MaxBack=2 MaxCopies=2
+Register all-two-restores-one-database clean Owners={o1} Shared=TRUE MaxSilent=0 MaxEntries=2 MaxBack=2 MaxCopies=2
+Register all-as-designed-two-databases designed Owners={o1} MarkFrozen=FALSE WaitClosed=FALSE
+Register all-as-designed-one-database designed Owners={o1} Shared=TRUE MarkFrozen=FALSE WaitClosed=FALSE
 
 # Each rule of the design switched off
-no-WriteFirst NoneMissing Owners={o1} WriteFirst=FALSE
-no-RegisterFirst NewHasNumber Owners={o1} RegisterFirst=FALSE
-no-LateAllowed OwnersGoOn Owners={o1} LateAllowed=FALSE
-no-RegisterAll RoundsListAll Owners={o1} RegisterAll=FALSE
-no-FullName NumbersStay MaxSilent=0 MaxEntries=0 MaxNames=2 FullName=FALSE
-no-ListAll NumbersStay Owners={o1} ListAll=FALSE
-no-CompareLine LinesOnlyGrow Owners={o1} CompareLine=FALSE
-no-LineHash LinesOnlyGrow Owners={o1} LineHash=FALSE
-no-ReachHash LossShows Owners={o1} ReachHash=FALSE
-no-FreezeOne OneBadOnly Owners={o1} FreezeOne=FALSE
-no-RecoverFirst LinesOnlyGrow Owners={o1} RecoverFirst=FALSE
-no-CopyLast RecordedIsLast Owners={o1} CopyLast=FALSE
-no-ContentsCount LastLineKnown Owners={o1} Keepers={w1} ContentsCount=FALSE
-no-SaveAlone SavingNeverWaits Owners={o1} SaveAlone=FALSE
-no-CheckOutside SignsWhatFits Owners={o1} CheckOutside=FALSE
-no-FenceOld LinesOnlyGrow Owners={o1} Shared=TRUE MaxSilent=0 MaxEntries=3 FenceOld=FALSE
-no-FenceOld-recorded RecordedIsLast Owners={o1} Shared=TRUE MaxSilent=0 FenceOld=FALSE
-ask-one SignsWhatFits Owners={o1} Ask=1
+Register no-WriteFirst NoneMissing Owners={o1} WriteFirst=FALSE
+Register no-RegisterFirst NewHasNumber Owners={o1} RegisterFirst=FALSE
+Register no-LateAllowed OwnersGoOn Owners={o1} LateAllowed=FALSE
+Register no-RegisterAll RoundsListAll Owners={o1} RegisterAll=FALSE
+Register no-FullName NumbersStay MaxSilent=0 MaxEntries=0 MaxNames=2 FullName=FALSE
+Register no-ListAll NumbersStay Owners={o1} ListAll=FALSE
+Register no-CompareLine LinesOnlyGrow Owners={o1} CompareLine=FALSE
+Register no-LineHash LinesOnlyGrow Owners={o1} LineHash=FALSE
+Register no-ReachHash LossShows Owners={o1} ReachHash=FALSE
+Register no-FreezeOne OneBadOnly Owners={o1} FreezeOne=FALSE
+Register no-RecoverFirst LinesOnlyGrow Owners={o1} RecoverFirst=FALSE
+Register no-CopyLast RecordedIsLast Owners={o1} CopyLast=FALSE
+Register no-ContentsCount LastLineKnown Owners={o1} Keepers={w1} ContentsCount=FALSE
+Register no-SaveAlone SavingNeverWaits Owners={o1} SaveAlone=FALSE
+Register no-CheckOutside SignsWhatFits Owners={o1} CheckOutside=FALSE
+Register no-FenceOld LinesOnlyGrow Owners={o1} Shared=TRUE MaxSilent=0 MaxEntries=3 FenceOld=FALSE
+Register no-FenceOld-recorded RecordedIsLast Owners={o1} Shared=TRUE MaxSilent=0 FenceOld=FALSE
+Register ask-one SignsWhatFits Owners={o1} Ask=1
 
 # Each rule that was added because of this model switched off
-no-MarkFrozen OpenIsChecked Owners={o1} MarkFrozen=FALSE
-no-WaitClosed RecordedIsLast Owners={o1} MaxSilent=0 WaitClosed=FALSE
-no-ListsNew RecordedIsLast Shared=TRUE MaxSilent=0 MaxEntries=3 ListsNew=FALSE
+Register no-MarkFrozen OpenIsChecked Owners={o1} MarkFrozen=FALSE
+Register no-WaitClosed RecordedIsLast Owners={o1} MaxSilent=0 WaitClosed=FALSE
+Register no-ListsNew RecordedIsLast Shared=TRUE MaxSilent=0 MaxEntries=3 ListsNew=FALSE
 
 # A restart that uses only final rounds
-use-shown LinesOnlyGrow Owners={o1} Shared=TRUE MaxSilent=0 MaxEntries=3 Use=\"shown\"
-use-final LinesOnlyGrow Owners={o1} Shared=TRUE MaxSilent=0 MaxEntries=3 Use=\"final\"
+Register use-shown LinesOnlyGrow Owners={o1} Shared=TRUE MaxSilent=0 MaxEntries=3 Use=\"shown\"
+Register use-final LinesOnlyGrow Owners={o1} Shared=TRUE MaxSilent=0 MaxEntries=3 Use=\"final\"
 
 # Each case is reached
-case-never-opened CaseNeverOpened Owners={o1}
-case-restored-in-round CaseRestoredInRound Owners={o1}
-case-forgotten CaseForgotten Owners={o1}
-case-grew-back CaseGrewBack Owners={o1}
-case-alarm CaseAlarm Owners={o1}
-case-new-register-counts CaseNewRegisterCounts Owners={o1} MaxSilent=0 MaxEntries=2
-case-went-on-alone CaseWentOnAlone Owners={o1} MaxSilent=0 MaxEntries=2 MaxBack=2
-case-recorded CaseRecorded Owners={o1} MaxSilent=0
-case-back-in-rounds CaseBackInRounds Owners={o1} MaxSilent=0
-case-unknown-copy CaseUnknownCopy Owners={o1}
-case-owner-forgotten CaseOwnerForgotten Owners={o1}
-case-left-over CaseLeftOver Owners={o1} Shared=TRUE MaxSilent=0
+Register case-never-opened CaseNeverOpened Owners={o1}
+Register case-restored-in-round CaseRestoredInRound Owners={o1}
+Register case-forgotten CaseForgotten Owners={o1}
+Register case-grew-back CaseGrewBack Owners={o1}
+Register case-alarm CaseAlarm Owners={o1}
+Register case-new-register-counts CaseNewRegisterCounts Owners={o1} MaxSilent=0 MaxEntries=2
+Register case-went-on-alone CaseWentOnAlone Owners={o1} MaxSilent=0 MaxEntries=2 MaxBack=2
+Register case-recorded CaseRecorded Owners={o1} MaxSilent=0
+Register case-back-in-rounds CaseBackInRounds Owners={o1} MaxSilent=0
+Register case-unknown-copy CaseUnknownCopy Owners={o1}
+Register case-owner-forgotten CaseOwnerForgotten Owners={o1}
+Register case-left-over CaseLeftOver Owners={o1} Shared=TRUE MaxSilent=0
+
+# ---- Lies ----
+# Every state
+Lies all-three-witnesses-both-keys clean MaxRounds=2
+Lies all-three-witnesses-one-key clean Stolen=OneKey
+Lies all-three-witnesses-no-key clean Stolen=NoKey
+Lies all-four-witnesses-one-lies clean Witnesses={w1,w2,w3,w4} Liars={w4} Need=3
+Lies all-four-witnesses-one-lies-one-key clean Witnesses={w1,w2,w3,w4} Liars={w4} Need=3 Stolen=OneKey
+Lies all-six-witnesses-one-lies clean Witnesses={w1,w2,w3,w4,w5,w6} Liars={w6} Need=4
+
+# Each rule switched off, and too many witnesses that lie
+Lies no-OnlyGrows OneHistory OnlyGrows=FALSE
+Lies no-BothKinds NoFalseFinal BothKinds=FALSE Stolen=OneKey
+Lies no-AskWitnesses ChangesShow AskWitnesses=FALSE
+Lies no-EveryRound ChangesShow EveryRound=FALSE
+Lies no-BothToRestore TakenIsReal BothToRestore=FALSE Stolen=OneKey
+Lies no-FenceOld RestoreKeepsFinal FenceOld=FALSE Stolen=NoKey
+Lies no-Majority OneHistory Witnesses={w1,w2,w3,w4} Need=2
+Lies no-Honest-of-three OneHistory Liars={w3}
+Lies no-Honest-of-three-restore RestoreKeepsFinal Liars={w3} Stolen=NoKey
+Lies no-Honest-of-four OneHistory Witnesses={w1,w2,w3,w4} Liars={w3,w4} Need=3
+Lies no-Honest-of-five OneHistory Witnesses={w1,w2,w3,w4,w5} Liars={w5} Need=3
+
+# Cases that must be reached
+Lies case-shrank CaseShrankFinal MaxRounds=2
+Lies case-stuck CaseWitnessStuck Stolen=OneKey
+Lies case-two-stories CaseTwoStories MaxRounds=2
+Lies case-passes CasePasses MaxRounds=2
+Lies case-restored CaseRestored Witnesses={w1,w2,w3,w4} Liars={w4} Need=3 Stolen=NoKey
+
+# ---- Keys ----
+# Every state
+Keys all-one-change clean MaxSize=3
+Keys all-one-change-later-theft clean LateTheft=TRUE
+Keys all-one-change-one-key-stolen clean MaxSize=4 Stolen=OneKey
+Keys all-two-changes clean MaxSize=4 MaxChanges=2
+Keys all-two-changes-at-once clean MaxSize=4 MaxChanges=2 OneAtATime=FALSE
+Keys all-two-changes-mixed-keys-stolen clean MaxSize=4 MaxChanges=2 Stolen=MixedKeys
+Keys all-four-witnesses-one-lies clean Witnesses={w1,w2,w3,w4} Liars={w4} Need=3
+
+# Each rule switched off
+Keys no-SignBoth CanSign SignBoth=FALSE
+Keys no-MoveNeedsAll NoForeignKeys Stolen=OneKey MoveNeedsAll=FALSE
+Keys no-FinalFirst ToolCanFollow FinalFirst=FALSE
+Keys no-MostMoved EnoughGoOn MostMoved=FALSE
+Keys no-MostMoved-later-theft NoFalseFinal MostMoved=FALSE LateTheft=TRUE
+Keys no-OnePair NoFalseFinal MaxSize=4 MaxChanges=2 Stolen=MixedKeys OnePair=FALSE
+Keys no-KeepFinal ToolCanFollow KeepFinal=FALSE
+Keys no-KeepLast CanCatchUp KeepLast=FALSE
+
+
+# Cases that must be reached
+Keys case-away CaseAway MaxSize=3
+Keys case-no-entry CaseNoEntry MaxSize=3
+Keys case-two-behind CaseTwoBehind MaxSize=4 MaxChanges=2
+Keys case-fooled CaseFooled Stolen=OneKey
+Keys case-later-theft CaseLateTheft LateTheft=TRUE
+
+# ---- Policy ----
+# Every state
+Policy all-three-witnesses clean MaxRounds=6
+Policy all-four-witnesses clean Witnesses={w1,w2,w3,w4} Need=3 Sure=3
+Policy all-four-witnesses-one-lies clean Witnesses={w1,w2,w3,w4} Liars={w4} Need=3 Sure=4
+Policy all-five-witnesses clean Witnesses={w1,w2,w3,w4,w5} Need=3 Sure=3 Count=5
+Policy all-one-restart clean MaxRestarts=1
+Policy all-two-restarts clean MaxRestarts=2 MaxRounds=4
+
+# Each rule switched off, and a count that is too small
+Policy no-Count NeverUnfair Count=3
+Policy no-Count-of-five NeverUnfair Witnesses={w1,w2,w3,w4,w5} Need=3 Sure=3 MaxRounds=4
+Policy no-Sure NeverUnfair Witnesses={w1,w2,w3,w4} Liars={w4} Need=3 Sure=3
+Policy no-NewestOnly NeverUnfair NewestOnly=FALSE
+Policy no-NamesLast NeverUnfair NamesLast=FALSE
+Policy no-WaitFirst NeverUnfair MaxRestarts=1 WaitFirst=FALSE
+Policy no-SkipFirst NeverUnfair MaxRestarts=1 SkipFirst=FALSE
+Policy no-CarryOn CountGoesOn MaxRestarts=1 CarryOn=FALSE
+Policy no-FenceOld LostStaysLost MaxRestarts=1 FenceOld=FALSE
+
+# Cases that must be reached
+Policy case-deadline CaseDeadline MaxRounds=5
+Policy case-after-restart CaseAfterRestart MaxRestarts=1
+Policy case-late-final CaseLateFinal MaxRounds=3
+Policy case-never-due CaseNeverDue MaxRestarts=1
