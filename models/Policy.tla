@@ -22,6 +22,9 @@ Simplified:
  - Requests aren't listed one by one. `from` says which rounds a witness may still have a fitting request
    for: each round that was the newest at some time since the server learned the witness's last one. After
    the witness signs one of them, the others name the wrong last checkpoint.
+ - The server never guesses what a witness signed. A request names only what it learned from the witness,
+   and so `from` stays 0 after a signature until the answer arrives. With guesses that are right, the
+   fourth round would be too early.
  - Everything about ledgers is left out, except that a ledger reads the server's knowledge at once.
  - If the register is restored, Need witnesses answer and tell what they signed. They sign nothing more
    for the register before. The new one takes back the newest round that any of them holds, and forgets

@@ -158,7 +158,7 @@ A ledger may adopt new rules once the server knows that a round that covers them
 
 **More witnesses can need a later deadline.** With five, the fourth round is too early too. We think the number is all witnesses, less a majority, plus three: four for three or four witnesses, and five for five or six. We worked that out by hand. Complete searches confirm that the fourth round is enough for three and for four witnesses, and the fifth for five. Nothing is searched for six.
 
-This uses a rule of the public protocol: a request has to name the witness's last checkpoint (`NamesLast`). It also needs the server to ask for signatures on its newest round only (`NewestOnly`).
+This uses a rule of the public protocol: a request has to name the witness's last checkpoint (`NamesLast`). It also needs the server to ask for signatures on its newest round only (`NewestOnly`), and never to guess what a witness signed: a request names only a checkpoint that the server learned from that witness. A guess can be right, and then a witness could sign round after round while every answer is lost. This last rule is built into the model and has no switch.
 
 **A restore needs two more rules,** because the new register forgets what the old one knew:
 
