@@ -118,6 +118,7 @@ Keys case-later-theft CaseLateTheft LateTheft=TRUE
 Policy all-three-witnesses clean MaxRounds=6
 Policy all-four-witnesses clean Witnesses={w1,w2,w3,w4} Need=3 Sure=3
 Policy all-four-witnesses-one-lies clean Witnesses={w1,w2,w3,w4} Liars={w4} Need=3 Sure=4
+Policy all-five-witnesses clean Witnesses={w1,w2,w3,w4,w5} Need=3 Sure=3 Count=5
 Policy all-one-restart clean MaxRestarts=1
 Policy all-two-restarts clean MaxRestarts=2 MaxRounds=4
 
@@ -140,16 +141,16 @@ Policy case-never-due CaseNeverDue MaxRestarts=1
 
 # ---- Repair ----
 # Every state
-Repair all-one-owner-short clean Owners=1 MaxDamage=2 MaxRounds=5 MaxEntries=3 MaxDeletes=1
-Repair all-one-owner clean Owners=1 MaxDamage=2 MaxRounds=5 MaxDeletes=1
 Repair all-one-damage clean MaxDeletes=1
+Repair all-host-data clean MaxDamage=2 MaxEntries=3 TrackHost=TRUE
+Repair all-two-damages-short clean MaxDamage=2 MaxEntries=3 MaxLedgers=4 MaxDeletes=1
+Repair all-one-owner-short clean Owners=1 MaxDamage=2 MaxRounds=5 MaxEntries=3 MaxDeletes=1
 Repair all-five-entries clean MaxEntries=5
-Repair all-two-damages-short clean MaxDamage=2 MaxEntries=3 MaxLedgers=4
-Repair all-two-damages-deletes clean MaxDamage=2 MaxEntries=3 MaxLedgers=4 MaxDeletes=1
-Repair all-two-damages clean MaxDamage=2
-Repair all-two-damages-four-ledgers clean MaxDamage=2 MaxLedgers=4
 Repair all-three-owners clean Owners=3 MaxLedgers=5
 Repair all-three-owners-two-damages clean Owners=3 MaxDamage=2 MaxLedgers=5 MaxEntries=3
+Repair all-two-damages clean MaxDamage=2 MaxLedgers=4
+Repair all-host-data-longer clean Owners=1 MaxDamage=2 MaxRounds=5 TrackHost=TRUE
+Repair all-one-owner clean Owners=1 MaxDamage=2 MaxRounds=5 MaxDeletes=1
 
 # Each rule of the plan switched off
 Repair no-OneOnly OthersGoOn OneOnly=FALSE
@@ -163,6 +164,7 @@ Repair no-FollowDeleted DeletedStaysGone MaxDeletes=1 FollowDeleted=FALSE Delete
 # Each rule that was added because of this model switched off
 Repair no-CheckNewest CheckFinds MaxDamage=2 CheckNewest=FALSE
 Repair no-CheckSaved CheckFinds MaxDamage=2 CheckSaved=FALSE
+Repair no-CheckWhole FoundTogether CheckWhole=FALSE
 Repair no-ReachEntries LossShows ReachEntries=FALSE
 Repair no-OpenEnd LossIsNamed OpenEnd=FALSE
 Repair from-round LossIsNamed From=\"round\"
@@ -170,12 +172,16 @@ Repair from-shows LossIsNamed MaxDamage=2 MaxEntries=5 From=\"shows\"
 Repair no-NameBranch LeftIsNamed NameBranch=FALSE
 Repair no-StartEarly LossIsNamed MaxDamage=2 StartEarly=FALSE
 Repair no-ProvenOnly AnswerIsTrue ProvenOnly=FALSE
+Repair no-WholeOnly AnswerIsTrue WholeOnly=FALSE
 Repair no-CutAtLine RepairIsProven CutAtLine=FALSE
 Repair no-NameRepeats CountedOnce NameRepeats=FALSE
 Repair no-NameOnce AnswerIsTrue Owners=1 MaxDamage=2 MaxRounds=5 MaxEntries=3 NameOnce=FALSE
 Repair no-DeletedList DeletedStaysGone MaxDeletes=1 DeletedList=FALSE
 Repair no-DeleteByKey DeletedStaysGone MaxDeletes=1 DeleteByKey=FALSE
 Repair no-DeleteReaches DeletedStaysGone MaxDeletes=1 DeleteReaches=FALSE
+Repair no-SayUnproven NewIsUnknown TrackHost=TRUE SayUnproven=FALSE
+Repair no-HostChecks-twice WorkOnce TrackHost=TRUE HostChecks=FALSE
+Repair no-HostChecks-missing WorkIsThere TrackHost=TRUE HostChecks=FALSE
 
 # Each case is reached
 Repair case-two-together CaseTwoTogether
@@ -185,5 +191,8 @@ Repair case-replacement-fails CaseReplacementFails MaxDamage=2
 Repair case-both-repaired CaseBothRepaired Owners=1 MaxDamage=2 MaxRounds=5
 Repair case-sent-again CaseSentAgain
 Repair case-deleted-in-repair CaseDeletedInRepair MaxDeletes=1
+Repair case-half-change CaseHalfChange
+Repair case-fits-earlier-round CaseFitsEarlierRound
+Repair case-unproven CaseUnproven
 Repair case-number-used-again CaseNumberUsedAgain
 Repair case-never-found CaseNeverFound

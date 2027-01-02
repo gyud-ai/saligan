@@ -15,9 +15,13 @@ Simplified:
  - The register is never damaged, and every round becomes final. Waiting longer for a final round is a
    run in which the next step comes later.
  - A hash of a ledger is the entries it covers, in order. Entry 0 stands for one that is missing.
+   The server only learns whether the entries fit a round's hash, not where they begin to differ.
+ - One change can have several events, which are saved together and share an idempotency key.
  - Closing a ledger and opening the next is one step. The opening and the confirmation aren't entries.
  - A copy for a repair is some state of that ledger, from before or after the damage, with all its contents.
  - The host application keeps its own list of deletions, which loses nothing.
+ - Its other data is in the same database, so the damage can put it back to an older state too, or not.
+   It keeps the idempotency key of a change together with what the change did. TrackHost turns this on.
 
 Not covered: damage to the register, to a closed ledger or to a repaired copy; a restart of everything,
 before or after a repair; servers or witnesses that lie; copied servers; the outside list of names; who
@@ -31,6 +35,8 @@ EXTENDS Naturals, Sequences, FiniteSets
 
 CONSTANTS
     None, Owners, MaxEntries, MaxLedgers, MaxRounds, MaxDamage, MaxDeletes,
+    MaxEvents,      \* the most events that one change has
+    TrackHost,      \* follow the host application's own data too
     Holes,          \* entries can also go missing while the saved hashes stay
     \* Rules in the plan:
     OneOnly,        \* only the failed ledger closes; off: all of them do
@@ -43,22 +49,26 @@ CONSTANTS
     \* Rules that this model adds to the plan:
     CheckNewest,    \* the check after a failure uses the newest line; off: the one before the failure
     CheckSaved,     \* that check also compares the entries with the saved hashes
+    CheckWhole,     \* that check and a full round also look for changes that lack some of their events
     ReachEntries,   \* an opening says what the entries still give; off: what the saved hashes say
     OpenEnd,        \* the uncertain stretch has no last number; off: it ends where the failure round does
     From,           \* where it begins: at the last "full" round, at the "round" before the failure, or at
                     \* the full round only if the failed ledger "shows" missing entries
-    NameBranch,     \* in the failed ledger, it begins where the entries leave the last line
+    NameBranch,     \* in the failed ledger, it begins at the newest round that the entries still fit
     StartEarly,     \* but never after the start that the other ledgers use
-    ProvenOnly,     \* in a failed ledger, only entries that a round covers count as saved
+    ProvenOnly,     \* in a failed ledger, only entries up to that round count as saved
+    WholeOnly,      \* a change counts only if all its events are there
     CutAtLine,      \* a repair ends at the last line; off: it keeps what the copy has beyond it
     NameRepeats,    \* a repair names the changes that were saved again in the meantime
     NameOnce,       \* a repair names none for an entry that another repair already named as a repeat
     DeletedList,    \* a repair also follows the host application's own list of deletions
     DeleteByKey,    \* a deletion reaches every entry with the same idempotency key
-    DeleteReaches   \* a deletion after the repair reaches the repaired copy
+    DeleteReaches,  \* a deletion after the repair reaches the repaired copy
+    SayUnproven,    \* a change that is there but doesn't count gets its own answer, and not "new"
+    HostChecks      \* the host application looks in its own data before it does the work; off: it goes by the answer
 
 VARIABLES
-    ent,     \* every entry ever saved: [key, del: the entry it deletes or 0, led, num]
+    ent,     \* every entry ever saved: [key, place, of: events in its change, del: the entry it deletes or 0, led, num]
     led,     \* ledgers by number: [own, ids, saved, st, bad: failed the check, reach, last]
     lines,   \* the rounds; each has a line for every ledger: [ids, st]
     full,    \* the last full round, or 0
@@ -69,13 +79,18 @@ VARIABLES
     gone,    \* the host application's list: entries whose contents were deleted
     past,    \* ghost: for each ledger, what it was before each damage
     lost,    \* ghost: entries that damage took away: [id, by]
-    hit      \* ghost: for each damage, the last round before it, and the ledgers where it can be found
-vars == <<ent, led, lines, full, failAt, todo, named, rep, gone, past, lost, hit>>
+    hit,     \* ghost: for each damage, the last round before it, and the ledgers where it can be found
+    work,    \* the changes whose work is in the host application's own data
+    slip     \* ghost: what went wrong when a change was sent again
+host == <<work, slip>>
+vars == <<ent, led, lines, full, failAt, todo, named, rep, gone, past, lost, hit, work, slip>>
 
 Range(s) == {s[i] : i \in 1..Len(s)}
 Prefix(a, b) == Len(a) <= Len(b) /\ SubSeq(b, 1, Len(a)) = a
 Max(S) == CHOOSE x \in S : \A y \in S : y <= x
 Common(a, b) == Max({n \in 0..Len(a) : n <= Len(b) /\ SubSeq(a, 1, n) = SubSeq(b, 1, n)})
+\* What is there before the first entry that is missing.
+UntilGap(s) == SubSeq(s, 1, Max({n \in 0..Len(s) : \A m \in 1..n : s[m] # 0}))
 NoEnd == 99
 
 N == Len(led)
@@ -87,19 +102,30 @@ InUse(o) == {i \in Live : led[i].own = o}
 Earlier(i) == {j \in 1..(i - 1) : led[j].own = led[i].own}
 Ids(s) == Range(s) \ {0}
 
+\* The events of one change are saved together, so they follow each other.
+Mates(x) == {y \in 1..Len(ent) : ent[x].place + y = x + ent[y].place /\ ent[y].key = ent[x].key /\ ent[y].led = ent[x].led}
+Complete(X) == {x \in X : Mates(x) \subseteq X}
+AllWhole(s) == Complete(Ids(s)) = Ids(s)
+Whole(X) == IF WholeOnly THEN Complete(X) ELSE X
+
 \* What the checking tool counts, as <<copy, entry>>. An entry that a round doesn't cover has no proof.
-Proven(i) == SubSeq(led[i].ids, 1, Common(led[i].ids, LastLine(i)))
-Original(i) == IF led[i].st = "live" \/ ~ProvenOnly THEN Ids(led[i].ids) ELSE Ids(Proven(i))
+\* The server can't see where a ledger leaves its last line, only which rounds its entries still fit.
+Matches(i) == Max({0} \cup {Len(LineAt(r, i)) : r \in {q \in 1..Rounds : Prefix(LineAt(q, i), led[i].ids)}})
+Original(i) == Whole(Ids(IF led[i].st = "live" \/ ~ProvenOnly THEN led[i].ids ELSE SubSeq(led[i].ids, 1, Matches(i))))
+Repaired(i) == IF rep[i] = None THEN {} ELSE Whole(Ids(rep[i].ids))
 Repeats == UNION {rep[i].also : i \in {j \in 1..N : rep[j] # None}}
 CountedIn(i) ==
     (IF rep[i] = None \/ ~OneCopy THEN {<<"original", x>> : x \in Original(i)} ELSE {})
-    \cup (IF rep[i] = None THEN {} ELSE {<<"repaired", x>> : x \in Ids(rep[i].ids)})
+    \cup {<<"repaired", x>> : x \in Repaired(i)}
 Counted(o) == {c \in UNION {CountedIn(i) : i \in {j \in 1..N : led[j].own = o}} :
                   ent[c[2]].key # 0 /\ c[2] \notin Repeats}
-CountedKeys(o) == {ent[c[2]].key : c \in Counted(o)}
+Event(x) == <<ent[x].key, ent[x].place>>
+CountedEvents(o) == {Event(c[2]) : c \in Counted(o)}
 \* The keys that the server finds when a change is sent again.
-Finds(o) == {ent[x].key : x \in UNION {Original(i) \cup (IF rep[i] = None THEN {} ELSE Ids(rep[i].ids)) :
-                                          i \in {j \in 1..N : led[j].own = o}}}
+Finds(o) == {ent[x].key : x \in UNION {Original(i) \cup Repaired(i) : i \in {j \in 1..N : led[j].own = o}}}
+\* The keys that are anywhere in its ledgers, also where they don't count.
+Knows(o) == {ent[x].key : x \in UNION {Ids(led[i].ids) : i \in {j \in 1..N : led[j].own = o}}} \cup Finds(o)
+Answer(o, k) == IF k \in Finds(o) THEN "saved" ELSE IF SayUnproven /\ k \in Knows(o) THEN "unproven" ELSE "new"
 
 Init ==
     /\ ent = <<>> /\ lines = <<>> /\ full = 0 /\ failAt = 0 /\ todo = {} /\ named = {}
@@ -107,31 +133,46 @@ Init ==
                 [own |-> i, ids |-> <<>>, saved |-> <<>>, st |-> "live", bad |-> FALSE, reach |-> <<>>, last |-> None]]
     /\ rep = [i \in 1..Owners |-> None]
     /\ past = [i \in 1..Owners |-> {}]
-    /\ gone = {} /\ lost = {} /\ hit = <<>>
+    /\ gone = {} /\ lost = {} /\ hit = <<>> /\ work = {} /\ slip = {}
 
 -----------------------------------------------------------------------------
-Add(i, key, del) ==
-    LET id == Len(ent) + 1 IN
-    /\ id <= MaxEntries
-    /\ ent' = Append(ent, [key |-> key, del |-> del, led |-> i, num |-> Len(led[i].ids) + 1])
-    /\ led' = [led EXCEPT ![i].ids = Append(@, id), ![i].saved = Append(@, id)]
+Add(i, key, del, events) ==
+    LET first == Len(ent)
+        new == [n \in 1..events |-> first + n]
+    IN
+    /\ first + events <= MaxEntries
+    /\ ent' = ent \o [n \in 1..events |-> [key |-> key, place |-> n, of |-> events, del |-> del, led |-> i,
+                                         num |-> Len(led[i].ids) + n]]
+    /\ led' = [led EXCEPT ![i].ids = @ \o new, ![i].saved = @ \o new]
 
-\* A new change, or one that is sent again and whose key the server doesn't find.
-Save(o) == \E i \in InUse(o) :
-    /\ \/ Add(i, Len(ent) + 1, 0)
-       \/ \E k \in {ent[x].key : x \in {y \in 1..Len(ent) : led[ent[y].led].own = o}} \ ({0} \cup Finds(o)) :
-             Add(i, k, 0)
+Save(o) == \E i \in InUse(o) : \E events \in 1..MaxEvents :
+    /\ Add(i, Len(ent) + 1, 0, events)
+    /\ work' = IF TrackHost THEN work \cup {Len(ent) + 1} ELSE work
+    /\ UNCHANGED <<lines, full, failAt, todo, named, rep, gone, past, lost, hit, slip>>
+
+\* A change that is sent again. It is saved unless the server finds it where it counts. The host application
+\* does the work if its own data doesn't have it, or, without HostChecks, if the server calls the change new.
+Resend(o) == \E i \in InUse(o) : \E k \in {ent[x].key : x \in {y \in 1..Len(ent) : led[ent[y].led].own = o}} \ {0} :
+    LET answer == Answer(o, k)
+        does == IF HostChecks THEN k \notin work ELSE answer = "new"
+    IN
+    /\ IF answer = "saved" THEN UNCHANGED <<ent, led>> ELSE Add(i, k, 0, ent[k].of)
+    /\ IF ~TrackHost THEN UNCHANGED host ELSE
+         /\ work' = IF does THEN work \cup {k} ELSE work
+         /\ slip' = slip \cup (IF does /\ k \in work THEN {"twice"} ELSE {})
+                         \cup (IF k \notin work' THEN {"missing"} ELSE {})
+                         \cup (IF answer = "new" /\ k \in Knows(o) THEN {"known"} ELSE {})
     /\ UNCHANGED <<lines, full, failAt, todo, named, rep, gone, past, lost, hit>>
 
 \* The entries that a deletion of entry t reaches.
-Same(t) == IF DeleteByKey THEN {x \in 1..Len(ent) : ent[x].key = ent[t].key} ELSE {t}
+Same(t) == IF DeleteByKey THEN {x \in 1..Len(ent) : Event(x) = Event(t)} ELSE {t}
 Delete(o) == \E i \in InUse(o) : \E t \in 1..Len(ent) :
     /\ led[ent[t].led].own = o /\ ent[t].key # 0 /\ t \notin gone /\ Cardinality(gone) < MaxDeletes
-    /\ Add(i, 0, t)
+    /\ Add(i, 0, t, 1)
     /\ gone' = gone \cup {t}
     /\ rep' = [j \in 1..N |-> IF rep[j] = None \/ ~DeleteReaches THEN rep[j]
                               ELSE [rep[j] EXCEPT !.has = @ \ Same(t)]]
-    /\ UNCHANGED <<lines, full, failAt, todo, named, past, lost, hit>>
+    /\ UNCHANGED <<lines, full, failAt, todo, named, past, lost, hit, work, slip>>
 
 -----------------------------------------------------------------------------
 \* Part of the database goes back to an older state, or loses entries. Each ledger that is touched keeps
@@ -147,15 +188,16 @@ Damage ==
          /\ past' = [i \in 1..N |-> IF i \in S THEN past[i] \cup {led[i].ids} ELSE past[i]]
          /\ lost' = lost \cup {[id |-> x, by |-> Len(hit) + 1] :
                                  x \in UNION {Ids(led[i].ids) \ Ids(led'[i].ids) : i \in S}}
-         /\ hit' = Append(hit, [round |-> Rounds, leds |-> {i \in S : hole[i] \/ keep[i] < Len(LastLine(i))}])
-    /\ UNCHANGED <<ent, lines, full, failAt, todo, named, rep, gone>>
+         /\ hit' = Append(hit, [round |-> Rounds, leds |-> {i \in S : hole[i] \/ keep[i] < Len(LastLine(i)) \/ ~AllWhole(led'[i].ids)}])
+         /\ \E w \in {work} \cup {{k \in work : k < h} : h \in work} : work' = w
+    /\ UNCHANGED <<ent, lines, full, failAt, todo, named, rep, gone, slip>>
 
 -----------------------------------------------------------------------------
 \* A round. It writes a line for every ledger, and marks those that no longer fit their last line.
 Waits(i) == Earlier(i) # {} /\ led[i].last = None
 Fits(i, all) ==
     /\ CompareLine => Prefix(LastLine(i), IF all THEN led[i].ids ELSE led[i].saved)
-    /\ all => led[i].ids = led[i].saved
+    /\ all => led[i].ids = led[i].saved /\ (CheckWhole => AllWhole(led[i].ids))
 Round(all) ==
     LET now == Rounds + 1
         fails == {i \in Live : led[i].bad \/ ~Fits(i, all)}
@@ -165,7 +207,7 @@ Round(all) ==
                    ELSE [ids |-> IF all THEN led[i].ids ELSE led[i].saved, st |-> "open"]
         start == IF From = "full" \/ (From = "shows" /\ \E i \in fails : led[i].ids # led[i].saved) THEN full ELSE Rounds
         from(i) == Len(LineAt(start, i))
-        branch(i) == IF NameBranch THEN Common(led[i].ids, LastLine(i)) ELSE Len(LastLine(i))
+        branch(i) == IF NameBranch THEN Matches(i) ELSE Len(LastLine(i))
         after(i) == IF i \notin fails THEN from(i)
                     ELSE IF StartEarly /\ from(i) < branch(i) THEN from(i) ELSE branch(i)
     IN
@@ -179,17 +221,18 @@ Round(all) ==
             /\ todo' = IF all \/ ~Recheck THEN {} ELSE Live \ fails
             /\ named' = named \cup {[led |-> i, after |-> after(i),
                                      upto |-> IF OpenEnd THEN NoEnd ELSE Len(led[i].ids)] : i \in Live}
-    /\ UNCHANGED <<ent, rep, gone, past, lost, hit>>
+    /\ UNCHANGED <<ent, rep, gone, past, lost, hit, work, slip>>
 
 \* After a failure, the others are checked one after another while they go on. A ledger that doesn't pass
 \* is marked by the next round.
 Passes(i) ==
     /\ Prefix(IF CheckNewest THEN LastLine(i) ELSE LineAt(failAt - 1, i), led[i].ids)
     /\ CheckSaved => led[i].ids = led[i].saved
+    /\ CheckWhole => AllWhole(led[i].ids)
 CheckAgain(i) ==
     /\ i \in todo /\ todo' = todo \ {i}
     /\ led' = [led EXCEPT ![i].bad = ~Passes(i)]
-    /\ UNCHANGED <<ent, lines, full, failAt, named, rep, gone, past, lost, hit>>
+    /\ UNCHANGED <<ent, lines, full, failAt, named, rep, gone, past, lost, hit, work, slip>>
 
 \* The failed ledger closes, and the next one of that owner opens.
 Replace(i) ==
@@ -199,16 +242,16 @@ Replace(i) ==
        led' = Append([j \in 1..N |-> IF j = i \/ (~OneOnly /\ j \in Live) THEN [led[j] EXCEPT !.st = "closed"] ELSE led[j]],
                 [own |-> led[i].own, ids |-> <<>>, saved |-> <<>>, st |-> "live", bad |-> FALSE, last |-> None,
                  reach |-> [j \in 1..N |-> IF j \notin family THEN <<>>
-                                           ELSE IF ReachEntries THEN led[j].ids ELSE led[j].saved]])
+                                           ELSE IF ReachEntries THEN UntilGap(led[j].ids) ELSE led[j].saved]])
     /\ rep' = Append(rep, None) /\ past' = Append(past, {}) /\ todo' = todo \ {i}
-    /\ UNCHANGED <<ent, lines, full, failAt, named, gone, lost, hit>>
+    /\ UNCHANGED <<ent, lines, full, failAt, named, gone, lost, hit, work, slip>>
 
 \* The new ledger records the last line of each earlier one, once a round lists it and shows them closed.
 Confirm(i) ==
     /\ i \in Live /\ Waits(i) /\ Rounds > 0 /\ Len(lines[Rounds]) >= i
     /\ \A j \in Earlier(i) : lines[Rounds][j].st = "closed"
     /\ led' = [led EXCEPT ![i].last = [j \in Earlier(i) |-> LastLine(j)]]
-    /\ UNCHANGED <<ent, lines, full, failAt, todo, named, rep, gone, past, lost, hit>>
+    /\ UNCHANGED <<ent, lines, full, failAt, todo, named, rep, gone, past, lost, hit, work, slip>>
 
 -----------------------------------------------------------------------------
 \* A repair, from an older copy c of the closed ledger i.
@@ -219,16 +262,16 @@ Repair(i) ==
        LET c == SubSeq(whole, 1, n)
            ids == IF CutAtLine THEN SubSeq(c, 1, Len(LastLine(i))) ELSE c
            deleted == (IF FollowDeleted THEN OnRecord(i, ids) ELSE {}) \cup (IF DeletedList THEN gone ELSE {})
-           keys == {ent[x].key : x \in Ids(ids) \ (IF NameOnce THEN Repeats ELSE {})} \ {0}
+           same == {Event(x) : x \in {y \in Whole(Ids(ids)) \ (IF NameOnce THEN Repeats ELSE {}) : ent[y].key # 0}}
        IN /\ n >= Len(LastLine(i))
           /\ MatchRounds => \A r \in 1..Rounds : Prefix(LineAt(r, i), c)
           /\ rep' = [rep EXCEPT ![i] = [ids |-> ids, has |-> Ids(ids) \ UNION {Same(t) : t \in deleted},
                  also |-> IF ~NameRepeats THEN {} ELSE
-                          {x \in UNION {{y[2] : y \in CountedIn(j)} : j \in (1..N) \ {i}} : ent[x].key \in keys}]]
-    /\ UNCHANGED <<ent, led, lines, full, failAt, todo, named, gone, past, lost, hit>>
+                          {x \in UNION {{y[2] : y \in CountedIn(j)} : j \in (1..N) \ {i}} : Event(x) \in same}]]
+    /\ UNCHANGED <<ent, led, lines, full, failAt, todo, named, gone, past, lost, hit, work, slip>>
 
 Next ==
-    \/ \E o \in 1..Owners : Save(o) \/ Delete(o)
+    \/ \E o \in 1..Owners : Save(o) \/ Resend(o) \/ Delete(o)
     \/ Damage
     \/ \E all \in BOOLEAN : Round(all)
     \/ \E i \in 1..N : CheckAgain(i) \/ Replace(i) \/ Confirm(i) \/ Repair(i)
@@ -262,7 +305,7 @@ LossIsNamed == \A l \in lost :
 \* entries missing, unless the next round will mark it or it was damaged later.
 FoundTogether == (failAt > 0 /\ todo = {}) => \A i \in Live :
     \/ led[i].bad
-    \/ Prefix(LineAt(failAt, i), led[i].ids) /\ 0 \notin Range(led[i].ids)
+    \/ Prefix(LineAt(failAt, i), led[i].ids) /\ 0 \notin Range(led[i].ids) /\ AllWhole(led[i].ids)
     \/ \E d \in Range(hit) : d.round >= failAt /\ i \in d.leds
 
 \* Every entry that only the damaged original has lies in an uncertain stretch too.
@@ -271,15 +314,21 @@ LeftIsNamed == \A i \in 1..N : led[i].st # "live" => \A x \in Ids(led[i].ids) : 
 \* A repaired copy is exactly what the rounds covered.
 RepairIsProven == \A i \in 1..N : rep[i] # None => rep[i].ids = LastLine(i)
 
-\* No change is counted twice.
-CountedOnce == \A o \in 1..Owners : Cardinality(Counted(o)) = Cardinality(CountedKeys(o))
+\* No event of a change is counted twice.
+CountedOnce == \A o \in 1..Owners : Cardinality(Counted(o)) = Cardinality(CountedEvents(o))
 
-\* When the server says that a change was saved already, that change counts.
-AnswerIsTrue == \A o \in 1..Owners : Finds(o) \ {0} \subseteq CountedKeys(o)
+\* When the server says that a change was saved already, all its events count.
+AnswerIsTrue == \A o \in 1..Owners : \A k \in Finds(o) \ {0} : \A n \in 1..ent[k].of : <<k, n>> \in CountedEvents(o)
+
+\* When a change is sent again, its work isn't done a second time, and afterwards it is there.
+WorkOnce == "twice" \notin slip
+WorkIsThere == "missing" \notin slip
+\* The server never calls a change new while one of its ledgers still has an entry of it.
+NewIsUnknown == "known" \notin slip
 
 \* A repaired copy never has the contents of a change that was deleted.
 DeletedStaysGone == \A i \in 1..N : rep[i] # None =>
-    {ent[x].key : x \in rep[i].has} \cap {ent[x].key : x \in gone} = {}
+    {Event(x) : x \in rep[i].has} \cap {Event(x) : x \in gone} = {}
 
 \* A ledger stops only because a round marked it as failed.
 OthersGoOn == [][\A i \in 1..N : led[i].st = "live" /\ led'[i].st # "live" => led'[i].st = "failed"]_vars
@@ -298,6 +347,10 @@ CaseReplacementFails == ~\E i \in 1..N : Earlier(i) # {} /\ led[i].st = "failed"
 CaseBothRepaired == ~\E i \in 1..N : rep[i] # None /\ \E j \in Earlier(i) : rep[j] # None
 CaseSentAgain == ~\E i \in 1..N : rep[i] # None /\ rep[i].also # {}
 CaseDeletedInRepair == ~\E i \in 1..N : rep[i] # None /\ {x \in Ids(rep[i].ids) : ent[x].key # 0} # rep[i].has \cap {x \in 1..Len(ent) : ent[x].key # 0}
+CaseHalfChange == ~\E i \in Live : led[i].ids = led[i].saved /\ ~AllWhole(led[i].ids)
+\* The newest round that fits says less than the entries do.
+CaseFitsEarlierRound == ~\E i \in 1..N : led[i].st = "failed" /\ Matches(i) < Common(led[i].ids, LastLine(i))
+CaseUnproven == ~\E o \in 1..Owners : \E k \in {ent[x].key : x \in 1..Len(ent)} \ {0} : Answer(o, k) = "unproven" /\ InUse(o) # {}
 \* Limits. Another ledger lost entries and uses their numbers again. Nothing shows which ones, only the stretch.
 CaseNumberUsedAgain == ~\E l \in lost : LET i == ent[l.id].led IN
     /\ i \in Live /\ failAt > 0 /\ Uncertain(l.id) /\ Len(led[i].ids) >= ent[l.id].num /\ led[i].ids[ent[l.id].num] \notin {0, l.id}
