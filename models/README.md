@@ -83,7 +83,7 @@ Two more things came up:
 
 ## One ledger that fails
 
-`Register.tla` starts every ledger again after trouble. `Repair.tla` asks whether it is enough to replace only the ledger that failed, and to repair the old one later. This is a proposal, and the design doesn't say it yet.
+`Register.tla` starts every ledger again after trouble. `Repair.tla` asks whether it is enough to replace only the ledger that failed, and to repair the old one later. This is a proposal, and the design doesn't say it yet. The repair isn't meant for version 0.1.
 
 Part of the database quietly goes back to an older state, or loses entries. That can touch several ledgers at once, and can happen twice. The next round finds a ledger that no longer fits its last line, and marks it as failed. Then:
 
@@ -243,7 +243,7 @@ A ledger may adopt new rules once the server knows that a round that covers them
 
 **More witnesses can need a later deadline.** With five, the fourth round is too early too. We think the number is all witnesses, less a majority, plus three: four for three or four witnesses, and five for five or six. We worked that out by hand. Complete searches confirm that the fourth round is enough for three and for four witnesses, and the fifth for five. Nothing is searched for six.
 
-This uses a rule of the public protocol: a request has to name the witness's last checkpoint (`NamesLast`). It also needs the server to ask for signatures on its newest round only (`NewestOnly`).
+This uses a rule of the public protocol: a request has to name the witness's last checkpoint (`NamesLast`). It also needs the server to ask for signatures on its newest round only (`NewestOnly`), and never to guess what a witness signed: a request names only a checkpoint that the server learned from that witness. A guess can be right, and then a witness could sign round after round while every answer is lost. This last rule is built into the model and has no switch.
 
 **A restore needs two more rules,** because the new register forgets what the old one knew:
 
@@ -351,4 +351,4 @@ Every search in Lies had at most two rounds, one ledger with up to two entries, 
 
 **Each rule was switched off,** and a promise broke each time, except for the one about overlapping changes of keys. **Each of the 14 cases that matter was reached,** such as a witness that missed two changes, and a deadline after a restore.
 
-**Larger sizes aren't shown to be safe.** A search of Policy with two restores and 5 rounds was too large, and was stopped. Five witnesses were searched without a restore and without one that lies. Nothing is shown for more rounds, more restores and more witnesses than the table lists.
+**Larger sizes aren't shown to be safe.** A search of Policy with two restores and 5 rounds was too large, and was stopped. With five witnesses, every state was searched for 5 rounds, without a restore and without a witness that lies. The fifth round was late enough there. Nothing is shown for more rounds, more restores and more witnesses than the table lists.
