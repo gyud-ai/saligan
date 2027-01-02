@@ -4,7 +4,7 @@ Saligan is an open source audit ledger, written in Rust, for software whose reco
 
 The name is Filipino for a basis or foundation.
 
-> **Status: experimental, and still being designed.** The Rust project is set up, but there is nothing to install yet. The features below are what we plan to build, not what works today. Don't rely on Saligan for real data.
+> **Status: experimental, and still being designed.** There is nothing to install yet. The hash tree is the only part that has code. The features below are what we plan to build, not what works today. Don't rely on Saligan for real data.
 
 ## What we're building
 
@@ -40,8 +40,9 @@ Even when it works as planned, Saligan won't:
 | What | How | Today |
 |---|---|---|
 | The ledger's rules, including crashes, witnesses and restores | Modeled in TLA+ before we build them | A first [model](models/README.md) covers crashes and restores at small sizes, with honest servers and witnesses |
-| Fingerprints, hash trees and signatures | The standards' own examples, and another project's tool | Not started |
-| Steps that aren't allowed | Rust's types, so that they don't compile | Not started |
+| Hash trees | Another project's examples, and a comparison with Go's library | Examples with up to 8 entries, and every root hash and proof up to 100 entries |
+| Fingerprints and signatures | The standards' own examples, and another project's tool | Not started |
+| Steps that aren't allowed | Rust's types, so that they don't compile | Started, in the hash tree |
 | Saving and restoring | Tests on real databases | Not started |
 | The whole design and code | An outside security review, before real data | Not started |
 
@@ -58,7 +59,7 @@ cargo test --workspace --all-features --locked
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps --locked
 ```
 
-[CI](.github/workflows/rust.yml) is set up to run the same commands. The models have [checks of their own](models/README.md).
+[CI](.github/workflows/rust.yml) runs the same commands. It also compares our hash tree with [Go's library](crates/saligan/interop/tree_test.go) for transparency logs. The models have [checks of their own](models/README.md).
 
 ## Taking part
 
