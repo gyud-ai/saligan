@@ -45,7 +45,7 @@ A passkey signs its own data and a "challenge". Here the challenge is the SHA-25
 
 ## The signatures, byte by byte
 
-Proposed. This is what goes into the [signatures field](01-entries.md#the-exact-bytes) of an event. Numbers are big-endian.
+A working draft. This is what goes into the [signatures field](01-entries.md#the-exact-bytes) of an event. Numbers are big-endian.
 
 | Field | Bytes | Value |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ With one signature of type 1, the field takes 3,870 bytes. A signature covers th
 
 **To check a signature, the tool needs every event of the change, with its secret.** If one was deleted or left out of an export, the signature is "not checked", because its part of what was signed can't be computed.
 
-**Two separate signatures, for now.** [RFC 10073](https://www.rfc-editor.org/info/rfc10073) combines ML-DSA-44 and Ed25519 into one signature of the same size. It is meant for certificates, and was published in November 2026. We propose to keep two separate ones for device keys and approvals in version 0.1, as in checkpoints. Both must be valid. The whole pair is named in what a person signs, and in the list of approvers, so nobody can drop one without the check failing. A combined type can get a number of its own later.
+**Two separate signatures.** [RFC 10073](https://www.rfc-editor.org/info/rfc10073) combines ML-DSA-44 and Ed25519 into one signature of the same size. It is meant for certificates, and was published in November 2026. Device keys and approvals use two separate ones, as checkpoints do. Both must be valid. The whole pair is named in what a person signs, and in the list of approvers, so nobody can drop one without the check failing. A combined type can get a number of its own later.
 
 ## Signing while offline
 
@@ -81,11 +81,11 @@ Work with signing off can still arrive late.
 
 ## Which signatures
 
-| Type | Quantum-safe | Proposal |
+| Type | Quantum-safe | Rule |
 | --- | --- | --- |
-| Key held on the person's device by the host application's own software, with ML-DSA-44 and Ed25519 | Yes | Allow |
-| Passkey with ML-DSA-44 or ML-DSA-65 | Yes | Allow |
-| Passkey with ES256 | No | Allow only if the host application's signing policy lists it. The checking tool always names it |
+| Key held on the person's device by the host application's own software, with ML-DSA-44 and Ed25519 | Yes | Allowed |
+| Passkey with ML-DSA-44 or ML-DSA-65 | Yes | Allowed |
+| Passkey with ES256 | No | Allowed only if the host application's signing policy lists it. The checking tool always names it |
 
 In December 2026, most passkeys can't make quantum-safe signatures. [passkeys.dev](https://passkeys.dev/docs/reference/credential-managers/alg-support/) lists Dashlane as supporting ML-DSA-44, 1Password as having it in beta, Google as planning it, and Apple and Samsung as offering only ES256.
 
@@ -105,7 +105,7 @@ An operator could still register a false key for Ana. So Ana should get proof of
 
 ### Signing keys, byte by byte
 
-Proposed. **Signing key added** (32,775):
+A working draft. **Signing key added** (32,775):
 
 | Field | Bytes | Value |
 | --- | --- | --- |

@@ -126,7 +126,7 @@ An event is deleted whole, never in part. A host application that must keep some
 
 ### A deletion, byte by byte
 
-Proposed, for format 32,772. Numbers are big-endian, and nothing stands between the fields.
+A working draft, for format 32,772. Numbers are big-endian, and nothing stands between the fields.
 
 | Field | Bytes | Value |
 | --- | --- | --- |

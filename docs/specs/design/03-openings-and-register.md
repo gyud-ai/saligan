@@ -11,17 +11,13 @@ The register is one small ledger that lists all the others and holds the shared 
 5. **Sign once.** The server signs one checkpoint of the register, which covers the whole round.
 6. **Give a receipt.** Once the round is [final](02-names-and-checkpoints.md#witnesses), the owner gets proof that their ledger is in the register, with the witnesses' signatures.
 
-**Rounds go by the clock,** and not by the number of entries. So a round that is missing shows that something stopped, and an entry on a quiet day doesn't wait longer than one on a busy day. The clock decides only when a round is held. The order of entries comes from their numbers. We propose that the time between rounds can be set from 5 minutes to 24 hours. Each round says how long it is until the next one is due. Otherwise nobody outside could tell a missing round from a slow schedule.
+**Rounds go by the clock,** and not by the number of entries. So a round that is missing shows that something stopped, and an entry on a quiet day doesn't wait longer than one on a busy day. The clock decides only when a round is held. The order of entries comes from their numbers. An operator can set the time between rounds from 5 minutes to 24 hours. Each round says how long it is until the next one is due. Otherwise nobody outside could tell a missing round from a slow schedule.
 
-**One database in version 0.1.** We propose that a register and all its ledgers share one database at first. Several servers can still use it together. So a round reads every ledger at one moment, and no sizes or hashes travel between computers. A host application with several databases has a register in each. One register over several databases could come later, and needs its own way to show that a size really comes from the ledger that it names.
+**One database in version 0.1.** A register and all its ledgers share one database at first. Several servers can still use it together. So a round reads every ledger at one moment, and no sizes or hashes travel between computers. A host application with several databases has a register in each. One register over several databases could come later, and needs its own way to show that a size really comes from the ledger that it names.
 
-**When a ledger has failed.** Before the server marks a ledger as failed, it reads the ledger once more, in case the first reading went wrong. Once the round is recorded, nobody can take the mark back. What we propose then:
+**When a ledger has failed.** Before the server marks a ledger as failed, it reads the ledger once more, in case the first reading went wrong. Once the round is recorded, nobody can take the mark back, also after a false alarm. If an operator could clear a mark, an operator who hides something could clear it too.
 
-1. A person is alerted. The ledger goes on taking changes until that person acts, and so do the others.
-2. The person finds out what happened. Whatever it was, nobody can show that nothing was lost in this database. So its history number changes, and every ledger in it, the register included, [starts again](05-restarts.md), with reason 4.
-3. **A false alarm ends the same way.** If an operator could clear a mark, an operator who hides something could clear it too. The cost is one more set of ledgers. The old entries still check, and the host application can record an event that explains what happened.
-
-Starting only the failed ledger again would disturb less. But whatever changed one ledger may have changed others since their last round, and the [model](../../../models/README.md) covers only the rule above.
+**Only the failed ledger is replaced.** The maintainer chose this, so that one failure doesn't disturb the other ledgers in the same database. They don't start again. How the replacement works is still [being worked out](09-review.md#open). Whatever changed one ledger may have changed others since their last round, so that has to be part of it. The [model of the register](../../../models/README.md) doesn't cover it. There, every ledger starts again after trouble.
 
 If the register is down, open ledgers keep working and new owners wait. After a restore, we propose that an existing owner may go on once the new ledger's name is on the outside list (see [05-restarts.md](05-restarts.md)), and that its registration follows before the next round.
 
@@ -120,7 +116,7 @@ Without the label, a line is 53 bytes. With 10,000 ledgers and hourly rounds, th
 
 ## A change of keys
 
-Proposed, for format 32,771. What it means is in [02](02-names-and-checkpoints.md#changing-the-servers-keys). A model of key changes is being made, and may still change this.
+A working draft, for format 32,771. What it means is in [02](02-names-and-checkpoints.md#changing-the-servers-keys). A model of key changes is being made, and may still change this.
 
 | Field | Bytes | Value |
 | --- | --- | --- |
@@ -132,7 +128,7 @@ That is 1,378 bytes. The entry carries no signature of its own. The checkpoint t
 
 ## The confirmation
 
-Proposed, for format 32,770. What it waits for is in [05](05-restarts.md#confirmed-later).
+A working draft, for format 32,770. What it waits for is in [05](05-restarts.md#confirmed-later).
 
 | Field | Bytes | Value |
 | --- | --- | --- |

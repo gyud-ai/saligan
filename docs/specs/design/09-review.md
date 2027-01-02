@@ -18,7 +18,7 @@ Each of these questions has a decision record. The record says what we chose, wh
 | Storage behind a port | [Record](../../adr/accepted/architecture/2027-01-01-keep-storage-behind-a-port.md) | [07](07-storage.md) |
 | The first adapters | [Record](../../adr/accepted/architecture/2027-01-01-start-with-postgresql-and-sqlcipher-adapters.md) | [07](07-storage.md) |
 
-Everything else in these files is a proposal, including the details of those decisions.
+The maintainer has also chosen [answers to most of the questions that were open](#answers-chosen-by-the-maintainer). Everything else in these files is a proposal, including the details of those decisions.
 
 ## Version 0.1 is kept small
 
@@ -29,17 +29,27 @@ The maintainer chose this on 1 January 2027. All of it can be looked at again af
 - There are no timestamps from outside services.
 - Saligan doesn't encrypt events itself. SQLCipher encrypts its whole database. With PostgreSQL, the operator has to encrypt the disk and the backups.
 
-## Proposed answers
+## Answers chosen by the maintainer
 
-These questions were open. Each now has an answer in the design, **but none is decided yet**, and most haven't been modeled or tried.
+These questions were open. The maintainer chose these answers on 2 and 3 January 2027.
 
-| Question | Proposed answer | Details |
+**They settle the direction, and not the details.** Most of them haven't been modeled or tried. The exact bytes are a working draft. They are frozen only after worked examples and a review by an outside expert.
+
+Some of the answers would be costly to undo. Those have a decision record, which stays proposed until the maintainer accepts its text:
+
+- [Count only Saligan witnesses](../../adr/proposed/security/2027-01-03-count-only-saligan-witnesses.md)
+- [Use two separate signatures for device keys and approvals](../../adr/proposed/security/2027-01-03-sign-twice-with-device-keys-and-approvals.md)
+- [Allow passkeys that aren't quantum-safe only by policy](../../adr/proposed/security/2027-01-03-allow-weaker-passkeys-only-by-policy.md)
+- [Keep the server's signing keys outside the ledgers' database](../../adr/proposed/security/2027-01-03-keep-signing-keys-outside-the-database.md)
+- [Take back the newest round that the server signed](../../adr/proposed/data/2027-01-03-take-back-the-newest-signed-round.md)
+
+| Question | Answer | Details |
 | --- | --- | --- |
 | May a standard witness count? | No. Only Saligan witnesses count. Standard ones may sign as extras | [02](02-names-and-checkpoints.md#witnesses) |
 | May the time between rounds be changed? | Yes, from 5 minutes to 24 hours. Each round says when the next one is due. No early rounds after a number of entries | [03](03-openings-and-register.md#the-register) |
 | How long may a ledger stay unconfirmed? | There is no limit. The tool shows how long it has been | [05](05-restarts.md#confirmed-later) |
 | Passkeys that aren't quantum-safe? | Only if the host application's policy lists them. The tool always names them | [04](04-signing.md#which-signatures) |
-| The missing bytes? | Laid out for deletions, confirmations, key changes, signing keys, signatures and the owner's tag | [01](01-entries.md#a-deletion-byte-by-byte), [03](03-openings-and-register.md#a-change-of-keys), [04](04-signing.md#the-signatures-byte-by-byte) |
+| The missing bytes? | A working draft for deletions, confirmations, key changes, signing keys, signatures and the owner's tag | [01](01-entries.md#a-deletion-byte-by-byte), [03](03-openings-and-register.md#a-change-of-keys), [04](04-signing.md#the-signatures-byte-by-byte) |
 | The export's format, and who gets secrets? | One file of records, with or without contents. The operator decides who gets which | [10](10-export.md) |
 | How do several servers pass sizes to one register? | Not in version 0.1. A register and its ledgers share one database | [03](03-openings-and-register.md#the-register) |
 | Wait for a stable tlog-proof? | No. Receipts use the export's format, and tlog-proof can be added later | [10](10-export.md#receipts) |
@@ -47,12 +57,13 @@ These questions were open. Each now has an answer in the design, **but none is d
 | Which databases? | PostgreSQL 18 and 19, and SQLCipher from 4.22.0. Plain SQLite is tested but not promised | [07](07-storage.md#the-first-adapters-postgresql-sqlcipher-and-sqlite) |
 | Should an opening say if changes and entries are saved together? | Yes, in one byte | [03](03-openings-and-register.md#the-opening-byte-by-byte) |
 | One combined signature for device keys and approvals? | No. Two separate ones in version 0.1, as in checkpoints | [04](04-signing.md#the-signatures-byte-by-byte) |
-| Use marks to find copied servers? | Yes, checked before each round, once a model covers them. A server that can't reach the outside list doesn't start | [05](05-restarts.md#marks-to-find-a-copied-server-proposed) |
-| Where is it kept whose ledger is whose? | As a keyed code beside each name on the outside list | [05](05-restarts.md#whose-ledger-it-was-proposed) |
+| Use marks to find copied servers? | Yes, checked at the start, when an owner is added and before each round. A model comes first. If it shows a problem, version 0.1 does without marks and says so | [05](05-restarts.md#marks-to-find-a-copied-server) |
+| May a server start when it can't reach the outside list? | Yes. It saves, but signs nothing. Operators can switch on a stricter rule. This needs a model first too | [05](05-restarts.md#when-the-list-cant-be-reached-at-the-start) |
+| Where is it kept whose ledger is whose? | As a keyed code beside each name on the outside list | [05](05-restarts.md#whose-ledger-it-was) |
 | May a restored register take back a round that isn't final? | Yes. If a signature is missing, a person finds it or leaves the round out, and the confirmation records that | [05](05-restarts.md#if-the-register-is-restored) |
 | How do the register's contents reach the witnesses? | Through calls of our own, next to C2SP's | [11](11-witness-calls.md) |
-| How often should the tool run, and what does it save? | A short check each day and a full one each month | [06](06-checking-tool.md#routine-checks) |
-| What follows after a ledger is marked failed? | A person looks. Then every ledger in that database starts again, also after a false alarm | [03](03-openings-and-register.md#the-register) |
+| How often should the tool run? | We advise a short check each day and a full one at least each month | [06](06-checking-tool.md#routine-checks) |
+| What follows after a ledger is marked failed? | Only that ledger is replaced. The others don't start again. How it works is [still open](#open) | [03](03-openings-and-register.md#the-register) |
 | How does an unconfirmed ledger appear in a round? | With a state of its own and its old size | [03](03-openings-and-register.md#the-registers-own-events) |
 | What does a single ledger without a register wait for? | For more than half of the witnesses to answer, like a register | [05](05-restarts.md#confirmed-later) |
 
@@ -64,7 +75,9 @@ These questions were open. Each now has an answer in the design, **but none is d
 4. **Whether each round should carry the witnesses' signatures that made an earlier round final.** An auditor could then see in the register itself which rounds were final, and the count in 3 might not need the witnesses' clocks. With three ML-DSA-44 signatures and hourly rounds, that adds about 64 MB a year. We propose to leave it out unless the model for 3 shows that it's needed. It changes what a round holds, so it has to be settled before the formats are frozen.
 5. **Whether the rules for changing keys hold** when a server or a witness lies. That needs a model too.
 6. **What a new register takes back after the server's keys were stolen,** or after a witness was given [a false checkpoint](02-names-and-checkpoints.md#if-a-witness-holds-a-false-checkpoint).
-7. **What comes after version 0.1:** signing while offline, one register over several databases, a host application that often has no connection, outside timestamps, and encryption by an adapter.
+7. **How a failed ledger is replaced.** Only that ledger is replaced, and the others go on. Still to settle are the steps, what the checking tool says about the other ledgers, and what the formats need for it. It has to be settled before the formats are frozen.
+8. **How a ledger records that it saved changes while the outside list couldn't be reached,** so that the checking tool can show that stretch. This may need a field, so it has to be settled before the formats are frozen.
+9. **What comes after version 0.1:** signing while offline, one register over several databases, a host application that often has no connection, outside timestamps, and encryption by an adapter.
 
 ## Hard to change later
 

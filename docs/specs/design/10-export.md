@@ -1,6 +1,6 @@
 # The export
 
-**Proposed.** An export is the file that an operator gives to an owner or an auditor. The [checking tool](06-checking-tool.md) reads it. A Saligan witness receives the register's contents in [the same format](11-witness-calls.md).
+**A working draft.** An export is the file that an operator gives to an owner or an auditor. The [checking tool](06-checking-tool.md) reads it. A Saligan witness receives the register's contents in [the same format](11-witness-calls.md).
 
 Nothing in an export has to be trusted. The tool computes every fingerprint again and compares the result with the witnesses' copies. The keys to trust never come from the export.
 
@@ -93,4 +93,4 @@ An owner's [receipt](03-openings-and-register.md#the-register) is a small export
 
 **A receipt covers the ledger and not any one event.** To show that one event was recorded, the export also holds that event's entry, and a proof of type 6 from it to the size and root hash in the ledger's line. The tool checks both kinds like any other export.
 
-C2SP is working on a format for such proofs, [tlog-proof](https://c2sp.org/tlog-proof). On 2 January 2027 it had no released version. We propose not to wait for it, and to offer it as well once it is stable. It would cover only the step from an entry of the register to its checkpoint.
+C2SP is working on a format for such proofs, [tlog-proof](https://c2sp.org/tlog-proof). On 2 January 2027 it had no released version. We don't wait for it, and can offer it as well once it is stable. It would cover only the step from an entry of the register to its checkpoint.

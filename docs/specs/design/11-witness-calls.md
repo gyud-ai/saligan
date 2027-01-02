@@ -1,6 +1,6 @@
 # What a Saligan witness offers
 
-**Proposed.** A Saligan witness is a [C2SP witness](https://c2sp.org/tlog-witness@v1.1.0) that also keeps the register's contents. It signs by C2SP's rules alone. The calls below are extra, and never decide whether it signs.
+**A working draft.** A Saligan witness is a [C2SP witness](https://c2sp.org/tlog-witness@v1.1.0) that also keeps the register's contents. It signs by C2SP's rules alone. The calls below are extra, and never decide whether it signs.
 
 They are needed for three things that C2SP's calls have no place for: to hand over the contents, to say what the witness holds, and to close an old register after a restore.
 

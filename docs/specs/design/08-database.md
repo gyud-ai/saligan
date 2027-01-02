@@ -15,7 +15,7 @@ These are the tables behind the storage port in [07-storage.md](07-storage.md), 
 | `checkpoint` | The text of each checkpoint the server signed | Never |
 | `checkpoint_signature` | Each signature line, from the server and the witnesses. One for each key | Never |
 | `round_line` | Each line of each round, in the register | Never |
-| `server_mark` | The random marks that help to find a copied server (proposed) | Never |
+| `server_mark` | The random marks that help to find a copied server. They need a model first | Never |
 | `owner_tag` | What opens an owner's tag, in the register | Can be deleted |
 
 - **Why three tables for one entry.** What stays forever and what can be deleted are kept apart. So the table of entries can refuse every edit.

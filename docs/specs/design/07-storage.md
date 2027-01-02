@@ -103,7 +103,7 @@ These are where we start, not a limit. Any storage that meets the guarantees abo
 
 SQLCipher is [a fork of SQLite that encrypts the database file](https://github.com/sqlcipher/sqlcipher). It behaves like SQLite when it gets no key. So we propose one adapter with the same tables for both, and the shared tests run on each.
 
-**Which versions.** We propose these for version 0.1, and an adapter is called supported only once the shared tests have passed on them:
+**Which versions.** Version 0.1 is for these, and an adapter is called supported only once the shared tests have passed on them:
 
 | | Versions | Why |
 | --- | --- | --- |

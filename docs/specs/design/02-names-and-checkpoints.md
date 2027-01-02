@@ -80,7 +80,7 @@ With a register, witnesses watch the register and not every ledger. There are tw
 
 **No witness checks that each ledger in a round only grew.** tlog-witness says when a witness refuses, and a ledger that shrank isn't one of the reasons. The [checking tool](06-checking-tool.md#routine-checks) finds that instead, from the register's contents that Saligan witnesses keep. So it shows only once someone runs the tool.
 
-The register's contents reach a Saligan witness separately, because a tlog-witness request has no place for them. We propose that the server sends them first, and asks for a signature once the witness has them. A witness still has to sign if they are missing or don't match the checkpoint. It then says so to anyone who asks for its copy. [11-witness-calls.md](11-witness-calls.md) describes the calls.
+The register's contents reach a Saligan witness separately, because a tlog-witness request has no place for them. The server sends them first, through calls of our own, and asks for a signature once the witness has them. A witness still has to sign if they are missing or don't match the checkpoint. It then says so to anyone who asks for its copy. [11-witness-calls.md](11-witness-calls.md) describes the calls.
 
 **A checkpoint is final** once it has both of the server's signatures and enough witnesses have signed it. A witness saves a checkpoint before it signs, so those witnesses also hold it. Enough means **more than half of all the witnesses**, counting those that are away.
 
@@ -114,7 +114,7 @@ Any two groups of more than half share at least one witness. So two different hi
 | 5 | 3 | 2 | 1 | None |
 | 6 | 4 | 2 | 2 | 1 |
 
-A liar can hide a round, or sign two histories. It can't forge the server's signatures. With three witnesses, one liar is enough to let two histories pass or to hide a final round in a restore. A fourth one covers that, and five don't. We propose that only Saligan witnesses count, so that losing one witness doesn't lose the only copy of the register, and because a standard witness can't [close an old register](11-witness-calls.md#closing-an-old-register). Standard ones may sign as extras.
+A liar can hide a round, or sign two histories. It can't forge the server's signatures. With three witnesses, one liar is enough to let two histories pass or to hide a final round in a restore. A fourth one covers that, and five don't. Only Saligan witnesses count, so that losing one witness doesn't lose the only copy of the register, and because a standard witness can't [close an old register](11-witness-calls.md#closing-an-old-register). Standard ones may sign as extras.
 
 **Who the witnesses should be.** We strongly recommend witnesses that the operator doesn't control, run by different organizations. Saligan can count keys, but it can't tell who is behind them. So this is advice and not a rule.
 
@@ -145,11 +145,11 @@ It hides what is sent, and it changes no fingerprint, checkpoint or other format
 
 ## Where the server's keys are kept
 
-Proposed. Saligan signs through a port, so it doesn't need to know where the keys are. The first adapter reads both private keys from a place that the host application names when it starts.
+Saligan signs through a port, so it doesn't need to know where the keys are. The first adapter reads both private keys from a place that the host application names when it starts.
 
 - **Never in the same database as the ledgers,** and never in a backup of it. Otherwise whoever copies the database can sign as the server.
 - **Keys in hardware or in a key service** can come later, as another adapter. We haven't checked which of them can make ML-DSA-44 signatures.
-- **For both kinds of signature we propose [aws-lc-rs](https://docs.rs/aws-lc-rs/latest/aws_lc_rs/signature/index.html).** Its version 1.20.0 offers ML-DSA-44 and Ed25519 in its stable interface. We also looked at [ml-dsa](https://docs.rs/ml-dsa/), which is written in Rust alone, but says that nobody independent has audited it. We have run neither, and aws-lc-rs includes C and assembly code, so it is harder to build on some systems.
+- **For both kinds of signature we use [aws-lc-rs](https://docs.rs/aws-lc-rs/latest/aws_lc_rs/signature/index.html).** Its version 1.20.0 offers ML-DSA-44 and Ed25519 in its stable interface. We also looked at [ml-dsa](https://docs.rs/ml-dsa/), which is written in Rust alone, but says that nobody independent has audited it. The [code for checkpoints](../c2sp.md) already uses aws-lc-rs, and its tests use ml-dsa to check the result. aws-lc-rs includes C and assembly code, so it is harder to build on some systems.
 - **The checking tool should also be tested with another library** than the one that signed. Otherwise one mistake in a library could hide itself.
 
 ## Changing the server's keys

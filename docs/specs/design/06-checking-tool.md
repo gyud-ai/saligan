@@ -72,7 +72,7 @@ For single entries, the tool checks each one against its proof, and the proof ag
 
 ## Routine checks
 
-With a register, witnesses don't check that each ledger only grew, so someone has to run the tool regularly. We suggest a short check once a day, and a full one at least once a month. The shorter the wait, the sooner a change shows. It's best run by someone that the operator doesn't control, such as an auditor. Saligan can't tell whether anyone runs it.
+With a register, witnesses don't check that each ledger only grew, so someone has to run the tool regularly. We advise a short check once a day, and a full one at least once a month. The shorter the wait, the sooner a change shows. It's best run by someone that the operator doesn't control, such as an auditor. Saligan can't tell whether anyone runs it.
 
 There are two kinds of check:
 

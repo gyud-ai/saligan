@@ -8,7 +8,7 @@ This part was modeled in TLA+ for small cases. One [model](../../../models/READM
 
 | The host application provides | Why |
 | --- | --- |
-| A history number: 16 random bytes that change after every restore and takeover, and whenever nobody can show that nothing was lost | A ledger belongs to one history number. If it stays the same after a loss, new entries take the lost numbers |
+| A history number: 16 random bytes that change after every restore and takeover, and whenever nobody can show that nothing was lost. A single [ledger that failed](03-openings-and-register.md#the-register) is a case of its own, and is still being worked out | A ledger belongs to one history number. If it stays the same after a loss, new entries take the lost numbers |
 | An **outside list** of the names of all ledgers, and of the servers' marks, on storage that no restore touches | The names show ledgers that a restore wiped out. The marks help to find copied servers |
 | A way to alert a person | Some cases must not be settled by software |
 
@@ -47,7 +47,7 @@ The new ledger takes changes at once, but its entries aren't covered by a signed
 
 **In the rounds until then,** the new ledger has a line that says ["not yet confirmed"](03-openings-and-register.md#the-registers-own-events), with a size of 0. So the round that it waits for can list it without vouching for its entries.
 
-**A single ledger without a register** is confirmed the way [a register is](#if-the-register-is-restored), because the witnesses watch it directly. More than half of them answer, say what they hold of every earlier ledger of the family, and sign nothing more for those. This is proposed, and no model covers it by itself.
+**A single ledger without a register** is confirmed the way [a register is](#if-the-register-is-restored), because the witnesses watch it directly. More than half of them answer, say what they hold of every earlier ledger of the family, and sign nothing more for those. No model covers this by itself.
 
 **How long it may take** has no limit, and waiting isn't a failure. Witnesses can be away for honest reasons. The tool says since when the ledger has been waiting, and how many rounds were held since.
 
@@ -65,7 +65,7 @@ The server looks for the idempotency key in every ledger of the family that its 
   - A server that is working goes on with changes, opens no ledger, signs nothing and alerts a person. If it closed by itself, a forgotten copy could stop the right one.
 - A copy after which no ledger was opened isn't found by its names. That is what the marks below are for. The witnesses' copies also show it if it lacks something that a checkpoint covers.
 
-## Marks, to find a copied server (proposed)
+## Marks, to find a copied server
 
 A mark is 16 random bytes. A server makes a new one when it starts, and then at least once a day. In this order:
 
@@ -82,7 +82,7 @@ This also finds an older backup that was put back without a new history number, 
 
 | Case | What happens |
 | --- | --- |
-| The list can't be reached when a server starts | It stays closed. A copy could otherwise take changes for a ledger that is in use elsewhere |
+| The list can't be reached when a server starts | It saves for the owners it has, and signs nothing until a check has worked. [More below](#when-the-list-cant-be-reached-at-the-start) |
 | The list can't be reached while it works | It goes on saving. It signs nothing until a check has worked |
 | Cleaning up in the database | Never while its history number is in use, and the tables we propose never allow it. Otherwise the server would take its own old marks for a stranger's |
 | Cleaning up on the list | Never. A missing mark hides a copy, and an old copy can turn up late. A mark a day adds only tens of kilobytes a year |
@@ -94,15 +94,29 @@ A mark must never be taken for a ledger's name, so the list keeps the two apart.
 - A copy that runs beside the real server is found only once both have finished a whole check that began after the copy was made. Until then both can take changes. Checking more often, such as before each round, makes that time shorter.
 - A recent copy of the disk, put back in place of the server, knows every mark. Only something that has seen more, such as a witness or the host application's software on somebody's device, can show what is missing.
 
-**A host application that often has no connection** couldn't start under the first rule in the table. Version 0.1 leaves this out. Later, it could keep its changes waiting, or start with its ledger marked as "not checked" for copies.
+### When the list can't be reached at the start
 
-**What we propose for version 0.1:** use the marks, and check them when a server starts, when it adds an owner, and before each round. A server makes a new one when it starts and once a day. A host application that can't reach its list doesn't start. One that works without a connection for long isn't supported yet.
+The maintainer chose this rule: **save, but don't sign.**
 
-We have no model of the marks yet, and need one before building them. If that shows a problem, version 0.1 does without them and says so.
+- The server saves changes for the owners it already has. New owners wait, because a new ledger's name has to go on the list first.
+- It holds no round and signs nothing until it has checked the whole list.
+- The checking tool shows that stretch as "not checked" for copies. How the ledger records it is still [open](09-review.md#open).
+- **After a known restore or takeover, the server waits for the list.** Every owner then needs a new ledger, and its name has to be on the list.
+- **An operator can switch on a stricter rule,** under which the server doesn't start without the list.
+
+**What it risks.** If a copy exists and both take changes while the list can't be reached, two entries can get the same number. Once the list is back and the copy is found, the copy's ledgers start again, and a person has to sort out the changes that only it took. The stricter rule avoids this. But then a restart while the list is down stops saving for every owner.
+
+**Advice for operators:** keep the list on storage that goes on working when one machine is lost. That can be three machines that decide by majority, or a managed service that promises the same. They shouldn't all fail together, or share anything with the ledgers' database. Never put the list back from an older copy, because names and marks would be missing. Saligan can't tell whether an operator follows this.
+
+### In version 0.1
+
+Marks are checked when a server starts, when it adds an owner, and before each round. A server makes a new one when it starts and once a day. A host application that works without a connection for long isn't supported yet.
+
+**No model covers the marks or the rule for starting yet.** Both need one before they are built. If it shows a problem, version 0.1 does without marks and says so.
 
 ## If the register is restored
 
-The register is a ledger, so it closes and starts again by the same rules. Its contents come back from the witnesses' copies. **This is what we propose:**
+The register is a ledger, so it closes and starts again by the same rules. Its contents come back from the witnesses' copies:
 
 1. More than half of the witnesses answer, and each says what it holds.
 2. The server takes the newest round that any of them holds, final or not, if both of the server's signatures on it are valid. A Saligan witness therefore keeps every signature line that it was given. If none of them has that round's contents, the server takes nothing and asks a person.
@@ -128,7 +142,7 @@ What the register recorded after the round that it took back may be lost:
 
 Owners need new receipts, because a number in the old register means nothing in the new one.
 
-## Whose ledger it was (proposed)
+## Whose ledger it was
 
 A restore can take the database back to before an owner's first ledger. The owner then gets a new family, and nothing in it mentions the lost one. The [model of the register](../../../models/README.md) reaches this case, and no rule in it helps.
 
