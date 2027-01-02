@@ -2,7 +2,7 @@
 
 **A working draft.** An export is the file that an operator gives to an owner or an auditor. The [checking tool](06-checking-tool.md) reads it. A Saligan witness receives the register's contents in [the same format](11-witness-calls.md).
 
-Nothing in an export has to be trusted. The tool computes every fingerprint again and compares the result with the witnesses' copies. The keys to trust never come from the export.
+Nothing in an export has to be trusted. The tool computes every fingerprint again and compares the result with the witnesses' copies. If an idempotency key was deleted, the fingerprint can't be computed again. That is then "not checked", and the tool checks only the fingerprint's place in the tree. The keys to trust never come from the export.
 
 ## Who may get one
 

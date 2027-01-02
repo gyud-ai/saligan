@@ -114,7 +114,7 @@ Any two groups of more than half share at least one witness. So two different hi
 | 5 | 3 | 2 | 1 | None |
 | 6 | 4 | 2 | 2 | 1 |
 
-A liar can hide a round, or sign two histories. It can't forge the server's signatures. With three witnesses, one liar is enough to let two histories pass or to hide a final round in a restore. A fourth one covers that, and five don't. Only Saligan witnesses count, so that losing one witness doesn't lose the only copy of the register, and because a standard witness can't [close an old register](11-witness-calls.md#closing-an-old-register). Standard ones may sign as extras.
+A liar can hide a round, or sign two histories. It can't forge the server's signatures. With three witnesses, one liar is enough to let two histories pass or to hide a final round in a restore. A fourth one covers that, and five don't. Only Saligan witnesses count, because a standard witness can't keep the register's contents or [close an old register](11-witness-calls.md#closing-an-old-register). That alone doesn't promise a second copy of the contents, because a Saligan witness signs even if they haven't arrived. So the server [sends them again](11-witness-calls.md#handing-over-contents), and the checking tool names the witnesses that lack them. Standard ones may sign as extras.
 
 **Who the witnesses should be.** We strongly recommend witnesses that the operator doesn't control, run by different organizations. Saligan can count keys, but it can't tell who is behind them. So this is advice and not a rule.
 

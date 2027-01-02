@@ -10,7 +10,6 @@ Each of these questions has a decision record. The record says what we chose, wh
 | Deleting an event's contents | [Record](../../adr/accepted/data/2027-01-01-delete-whole-events-only.md) | [01](01-entries.md) |
 | The idempotency key | [Record](../../adr/accepted/data/2027-01-01-keep-the-idempotency-key-readable.md) | [01](01-entries.md) |
 | The word in every label | [Record](../../adr/accepted/data/2027-01-01-start-every-label-with-saligan.md) | [01](01-entries.md) |
-| A time for every event | [Record](../../adr/accepted/data/2027-01-02-save-the-servers-time-with-every-event.md) | [01](01-entries.md#times-and-work-that-arrives-late) |
 | The register | [Record](../../adr/accepted/data/2027-01-01-list-all-ledgers-in-a-register.md) | [03](03-openings-and-register.md) |
 | Signing by people | [Record](../../adr/accepted/security/2027-01-01-turn-signing-by-people-on-or-off.md) | [04](04-signing.md) |
 | Formats and signatures of checkpoints | [Record](../../adr/accepted/security/2027-01-01-conform-to-c2sp-for-checkpoints.md) | [02](02-names-and-checkpoints.md) |
@@ -37,6 +36,7 @@ These questions were open. The maintainer chose these answers on 2 and 3 January
 
 Some of the answers would be costly to undo. Those have a decision record, which stays proposed until the maintainer accepts its text:
 
+- [Save the server's time with every event](../../adr/proposed/data/2027-01-02-save-the-servers-time-with-every-event.md)
 - [Count only Saligan witnesses](../../adr/proposed/security/2027-01-03-count-only-saligan-witnesses.md)
 - [Use two separate signatures for device keys and approvals](../../adr/proposed/security/2027-01-03-sign-twice-with-device-keys-and-approvals.md)
 - [Allow passkeys that aren't quantum-safe only by policy](../../adr/proposed/security/2027-01-03-allow-weaker-passkeys-only-by-policy.md)
@@ -45,6 +45,7 @@ Some of the answers would be costly to undo. Those have a decision record, which
 
 | Question | Answer | Details |
 | --- | --- | --- |
+| Should every event have a time? | Yes, from the server's own clock. It is a claim and no proof | [01](01-entries.md#times-and-work-that-arrives-late) |
 | May a standard witness count? | No. Only Saligan witnesses count. Standard ones may sign as extras | [02](02-names-and-checkpoints.md#witnesses) |
 | May the time between rounds be changed? | Yes, from 5 minutes to 24 hours. Each round says when the next one is due. No early rounds after a number of entries | [03](03-openings-and-register.md#the-register) |
 | How long may a ledger stay unconfirmed? | There is no limit. The tool shows how long it has been | [05](05-restarts.md#confirmed-later) |
@@ -58,7 +59,7 @@ Some of the answers would be costly to undo. Those have a decision record, which
 | Should an opening say if changes and entries are saved together? | Yes, in one byte | [03](03-openings-and-register.md#the-opening-byte-by-byte) |
 | One combined signature for device keys and approvals? | No. Two separate ones in version 0.1, as in checkpoints | [04](04-signing.md#the-signatures-byte-by-byte) |
 | Use marks to find copied servers? | Yes, checked at the start, when an owner is added and before each round. A model comes first. If it shows a problem, version 0.1 does without marks and says so | [05](05-restarts.md#marks-to-find-a-copied-server) |
-| May a server start when it can't reach the outside list? | Yes. It saves, but signs nothing. Operators can switch on a stricter rule. This needs a model first too | [05](05-restarts.md#when-the-list-cant-be-reached-at-the-start) |
+| May a server start when it can't reach the outside list? | Yes, for the owners it already has. It saves, but signs nothing. New owners wait, and after a known restore or takeover everyone does. Operators can switch on a stricter rule. This needs a model first too | [05](05-restarts.md#when-the-list-cant-be-reached-at-the-start) |
 | Where is it kept whose ledger is whose? | As a keyed code beside each name on the outside list | [05](05-restarts.md#whose-ledger-it-was) |
 | May a restored register take back a round that isn't final? | Yes. If a signature is missing, a person finds it or leaves the round out, and the confirmation records that | [05](05-restarts.md#if-the-register-is-restored) |
 | How do the register's contents reach the witnesses? | Through calls of our own, next to C2SP's | [11](11-witness-calls.md) |

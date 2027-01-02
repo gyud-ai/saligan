@@ -1,7 +1,7 @@
 # ADR: Save the server's time with every event
 
 Type: project
-Status: accepted
+Status: proposed
 Classification: data
 
 ## Problem
@@ -12,7 +12,7 @@ A host application can write its own time into an event, but not the time when t
 
 The time would be part of what an event's seal covers. It can't be added to entries that are already made, so we have to settle this before the first real entry.
 
-## Decision
+## Proposal
 
 Saligan saves a time with every event, from the server's own clock, when the event is saved.
 
@@ -28,19 +28,17 @@ Its exact place and size are proposed details in the [design](../../../specs/des
 - **Leave it to the host application.** It knows when the work was done, and can still record that. But it can't record when the server saved it, for the reason above.
 - **Get a time from an outside service for each event.** That would be stronger evidence. But saving would then depend on somebody else's service. Version 0.1 uses no such service.
 
-## Consequences
-
-What has to be true once this is built:
+## Acceptance criteria
 
 - Every entry's seal covers the time, in every adapter.
 - Tests show that a resend with the same event is recognized, although the time is different.
 - The checking tool points out a time that doesn't fit between the rounds around its entry, and doesn't count that as a failure by itself.
 
-What it costs, and what could go wrong:
+There is no TLA+ model of this. No rule of the ledger depends on the time.
+
+## Risks
 
 - **Eight more bytes for every event.**
 - **A wrong clock gives wrong times,** and a dishonest server can write any time it likes. Only the rounds limit that.
 - **Times can go backwards** from one entry to the next, when a clock is corrected.
 - **People may still take it for proof.** So the documentation and the tool have to be clear about it.
-
-There is no TLA+ model of this. No rule of the ledger depends on the time.

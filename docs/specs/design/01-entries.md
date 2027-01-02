@@ -69,7 +69,7 @@ An auditor can look for repeats with the keys, places, counts and event seals al
 
 ## Times, and work that arrives late
 
-Saligan saves the server's time with every event. The [decision record](../../adr/accepted/data/2027-01-02-save-the-servers-time-with-every-event.md) says why. The rest of this part is proposed, and is our own reasoning. No model covers it.
+Saligan saves the server's time with every event. A [proposed decision record](../../adr/proposed/data/2027-01-02-save-the-servers-time-with-every-event.md) says why. The rest of this part is proposed, and is our own reasoning. No model covers it.
 
 A computer can lose its connection and send its changes later. Each entry gets the next number when it is saved, so earlier entries never move. **The numbers show the order of saving, not the order of the work.** Two times tell the rest:
 
@@ -121,7 +121,7 @@ An event is deleted whole, never in part. A host application that must keep some
 - With the secret gone, nobody can test a guess against the seal.
 - **The deletion is an event of its own.** It says which entry's contents were deleted, and under which rule. When it happened is its time saved. It never says what the contents were, with one exception: if it was a signing key being added or withdrawn, the deletion says which of the two. Otherwise a good signature by that key would look like one by an unknown key. This shows no name and no key.
 - **A closed ledger takes no new entries.** So the deletion goes into the ledger that the family has in use, and names the ledger that the contents were in.
-- **A restore can bring deleted contents back,** and lose the deletion too. The host application has to delete them again. It needs its own list of deletions, somewhere that the restore doesn't touch.
+- **A restore can bring deleted contents back,** and lose the deletion too. The host application has to delete them again. It needs its own list of deletions, somewhere that the restore doesn't touch. It adds a deletion to that list first, and only then deletes the contents. After a crash, it goes through the list and finishes what is missing.
 - If a key must go too, the host application may delete it once every event of that change is deleted. It then goes from all the entries of the change at once, together with their event seals, because a copy left on one of them would still be readable. This gets a deletion entry of its own. The check for repeats then says "not checked" for those entries, and a late resend would be saved as new.
 
 ### A deletion, byte by byte

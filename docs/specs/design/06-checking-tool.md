@@ -68,7 +68,7 @@ An export can hold [single entries](10-export.md#rules-for-reading), such as one
 For single entries, the tool checks each one against its proof, and the proof against a round or checkpoint. Everything that needs the other entries is "not checked":
 
 - the numbers of the rest, the opening, repeats, and growth;
-- a person's signature, unless every entry of the ledger up to that one was given. Only then does the tool know which keys were added and withdrawn. A signature that is wrong for a key that was given still fails.
+- a person's signature, unless every entry of the ledger up to that one was given, and every entry of the family's earlier ledgers. A key counts in the whole family, so only then does the tool know which keys were added and withdrawn. A signature that is wrong for a key that was given still fails.
 
 ## Routine checks
 

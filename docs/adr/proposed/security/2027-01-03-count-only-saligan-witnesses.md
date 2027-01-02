@@ -8,7 +8,7 @@ Classification: security
 
 A round counts as final once more than half of the witnesses have signed the checkpoint that covers it. There are two kinds. A standard [C2SP witness](https://c2sp.org/tlog-witness@v1.1.0) signs checkpoints. A Saligan witness does the same, and also keeps the register's contents and can close an old register after a restore.
 
-If both kinds count, a round can become final although nobody outside has a copy of what it says. We have to settle which ones count, because every promise about final rounds rests on it.
+If both kinds count, a round can become final with signatures from witnesses that can't keep a copy of what it says. We have to settle which ones count, because every promise about final rounds rests on it.
 
 ## Proposal
 
@@ -31,5 +31,6 @@ The [model of the register](../../../../models/README.md) assumes that every wit
 
 ## Risks
 
+- **A Saligan witness signs even if the contents haven't arrived,** as C2SP asks. So a final round doesn't promise that several witnesses have them. The server sends them again, and the checking tool names the witnesses that lack them.
 - **At least three independent parties have to run our program.** There are none yet.
 - **Neither we nor the tool can tell whether they are independent** of the operator.
