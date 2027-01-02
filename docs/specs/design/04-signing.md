@@ -103,6 +103,8 @@ An operator could still register a false key for Ana. So Ana should get proof of
 
 **A key counts in the whole family,** like an idempotency key. So a new ledger after a restore doesn't need every key again. A key that was lost in the gap has to be added again.
 
+**A restore can also lose a withdrawal.** A stolen key would then count again. So the host application keeps its own list of withdrawn keys, somewhere that the restore doesn't touch. It adds a key to that list first, and only then records the withdrawal. After a restore or takeover, it records again every withdrawal that was lost. Until it says that this is done, Saligan accepts no signature by a person in that family. Saligan can't check the list, so this rests on the host application. No model covers it.
+
 ### Signing keys, byte by byte
 
 A working draft. **Signing key added** (32,775):

@@ -10,6 +10,7 @@ This part was modeled in TLA+ for small cases. One [model](../../../models/READM
 | --- | --- |
 | A history number: 16 random bytes that change after every restore and takeover, and whenever nobody can show that nothing was lost. A single [ledger that failed](03-openings-and-register.md#the-register) is a case of its own, and is still being worked out | A ledger belongs to one history number. If it stays the same after a loss, new entries take the lost numbers |
 | An **outside list** of the names of all ledgers, and of the servers' marks, on storage that no restore touches | The names show ledgers that a restore wiped out. The marks help to find copied servers |
+| Its own lists of [deletions](01-entries.md#deleting-an-events-contents) and of [withdrawn signing keys](04-signing.md#whose-key-it-is), on storage that no restore touches | A restore can bring deleted contents and stolen keys back |
 | A way to alert a person | Some cases must not be settled by software |
 
 The outside list is reached over an [encrypted connection](02-names-and-checkpoints.md#protecting-the-connections). It must show a name or mark to everyone who starts reading after it was written, and must never lose one. Only the servers should be able to write to it, because a false name or mark can stop a server from signing. Whoever runs that storage isn't independent, so it is weaker evidence than the witnesses.
